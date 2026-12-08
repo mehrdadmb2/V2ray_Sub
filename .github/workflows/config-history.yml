@@ -1,0 +1,199 @@
+name: Config History & Telegram Upload Processor
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Mix.txt'
+      - 'scripts/config-history.mjs'
+      - 'scripts/sync-config-history.mjs'
+      - 'scripts/process-telegram-uploads.mjs'
+      - 'scripts/process-external-subscriptions.mjs'
+      - '.github/workflows/config-history.yml'
+  repository_dispatch:
+    types: [config-upload-queued]
+  workflow_dispatch:
+    inputs:
+      upload_id:
+        description: 'Optional queued Telegram upload ID'
+        required: false
+        type: string
+  schedule:
+    - cron: '*/10 * * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: v2ray-sub-config-history-main
+  cancel-in-progress: false
+
+jobs:
+  archive-process-and-notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout latest main with history
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Validate required secrets and event input
+        shell: bash
+        env:
+          WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          ACTION_SECRET: ${{ secrets.V2RAY_RADAR_ACTION_SECRET }}
+          UPLOAD_ID: ${{ github.event.client_payload.upload_id || inputs.upload_id || '' }}
+        run: |
+          set -euo pipefail
+          test -n "$WORKER_URL" || { echo 'Missing secret V2RAY_RADAR_WORKER_URL'; exit 1; }
+          test -n "$ADMIN_KEY" || { echo 'Missing secret ADMIN_KEY (must match the Cloudflare Worker ADMIN_KEY)'; exit 1; }
+          test -n "$ACTION_SECRET" || { echo 'Missing secret V2RAY_RADAR_ACTION_SECRET'; exit 1; }
+          case "$WORKER_URL" in https://*) ;; *) echo 'Worker URL must start with https://'; exit 1 ;; esac
+          if [ -n "$UPLOAD_ID" ] && ! [[ "$UPLOAD_ID" =~ ^upload_[a-zA-Z0-9_-]{8,100}$ ]]; then
+            echo 'Invalid upload_id in workflow event.'; exit 1
+          fi
+
+      - name: Drain durable D1 upload queue into runner workspace
+        shell: bash
+        env:
+          WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          REQUESTED_UPLOAD_ID: ${{ github.event_name == 'workflow_dispatch' && inputs.upload_id || '' }}
+        run: |
+          set -euo pipefail
+          WORKER_URL="${WORKER_URL%/}"
+          mkdir -p incoming/config-uploads
+          if [ -n "$REQUESTED_UPLOAD_ID" ]; then
+            ids=$(jq -cn --arg id "$REQUESTED_UPLOAD_ID" '[$id]')
+          else
+            curl --fail-with-body --silent --show-error \
+              --retry 3 --retry-all-errors --retry-delay 2 \
+              --connect-timeout 10 --max-time 45 \
+              -H "X-Text-Queue-Key: $ADMIN_KEY" \
+              "$WORKER_URL/internal/config-upload-queue" \
+              -o "$RUNNER_TEMP/config-upload-queue.json"
+            ids=$(jq -c '[.uploads[].upload_id]' "$RUNNER_TEMP/config-upload-queue.json")
+          fi
+          count=$(printf '%s' "$ids" | jq 'length')
+          echo "Queued uploads to recover: $count"
+          for ((i=0; i<count; i++)); do
+            upload_id=$(printf '%s' "$ids" | jq -r ".[${i}]")
+            if ! [[ "$upload_id" =~ ^upload_[a-zA-Z0-9_-]{8,100}$ ]]; then
+              echo "Invalid upload ID returned by queue endpoint." >&2; exit 1
+            fi
+            curl --fail-with-body --silent --show-error \
+              --retry 3 --retry-all-errors --retry-delay 2 \
+              --connect-timeout 10 --max-time 45 \
+              -H "X-Text-Queue-Key: $ADMIN_KEY" \
+              "$WORKER_URL/internal/config-upload-data?upload_id=$upload_id" \
+              -o "incoming/config-uploads/${upload_id}.txt"
+            test -s "incoming/config-uploads/${upload_id}.txt" || { echo "Downloaded upload $upload_id is empty."; exit 1; }
+          done
+          echo 'All pending payloads were fetched through the authenticated Worker endpoint. They are local runner files only and are never committed.'
+
+      - name: Validate scripts and run regression tests
+        run: |
+          node --check scripts/config-history.mjs
+          node --check scripts/sync-config-history.mjs
+          node --check scripts/process-telegram-uploads.mjs
+          node --check scripts/process-external-subscriptions.mjs
+          node --check telegram-bot/src/index.js
+          node --test scripts/config-history.test.mjs scripts/fetch-external-sources.test.mjs scripts/process-external-subscriptions.test.mjs
+
+      - name: Reconcile repository Mix changes before processing uploads
+        env:
+          EVENT_BEFORE: ${{ github.event.before || '' }}
+        run: node scripts/sync-config-history.mjs "$EVENT_BEFORE"
+
+      - name: Validate, rename, deduplicate and register queued Telegram uploads
+        env:
+          CONFIG_UPLOAD_RESULTS_PATH: ${{ runner.temp }}/config-upload-results.json
+          CONFIG_UPLOAD_MAX_BYTES: '2000000'
+        run: node scripts/process-telegram-uploads.mjs
+
+      - name: Commit current Mix and immutable version history
+        id: commit
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add Mix.txt config-history.json CONFIG_HISTORY.md archive/configs
+          MIX_CHANGED=false
+          if ! git diff --cached --quiet -- Mix.txt; then MIX_CHANGED=true; fi
+          COMMITTED=false
+          if git diff --cached --quiet; then
+            echo 'No repository history changes to commit.'
+          else
+            git commit -m 'chore(config): publish revision and update history'
+            git fetch origin main
+            git rebase origin/main
+            git push origin HEAD:main
+            COMMITTED=true
+          fi
+          COMMIT_SHA=$(git rev-parse HEAD)
+          MIX_SHA=$(sha256sum Mix.txt | awk '{print $1}')
+          HAS_SUCCESSFUL_UPLOAD=false
+          RESULTS_FILE="$RUNNER_TEMP/config-upload-results.json"
+          if [ -f "$RESULTS_FILE" ] && jq -e 'any(.[]; .status == "success")' "$RESULTS_FILE" >/dev/null; then
+            HAS_SUCCESSFUL_UPLOAD=true
+          fi
+          SYNC_NEEDED=false
+          if [ "$MIX_CHANGED" = true ] || [ "$HAS_SUCCESSFUL_UPLOAD" = true ]; then SYNC_NEEDED=true; fi
+          echo "mix_changed=$MIX_CHANGED" >> "$GITHUB_OUTPUT"
+          echo "sync_needed=$SYNC_NEEDED" >> "$GITHUB_OUTPUT"
+          echo "committed=$COMMITTED" >> "$GITHUB_OUTPUT"
+          echo "commit_sha=$COMMIT_SHA" >> "$GITHUB_OUTPUT"
+          echo "mix_sha=$MIX_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Report every Telegram upload result to the bot
+        shell: bash
+        env:
+          WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          COMMIT_SHA: ${{ steps.commit.outputs.commit_sha }}
+          RESULTS_FILE: ${{ runner.temp }}/config-upload-results.json
+        run: |
+          set -euo pipefail
+          WORKER_URL="${WORKER_URL%/}"
+          [ -f "$RESULTS_FILE" ] || exit 0
+          count=$(jq 'length' "$RESULTS_FILE")
+          for ((i=0; i<count; i++)); do
+            item=$(jq -c ".[$i] + {commit_sha: \"$COMMIT_SHA\"}" "$RESULTS_FILE")
+            curl --fail-with-body --silent --show-error \
+              --retry 3 --retry-all-errors --retry-delay 2 \
+              --connect-timeout 10 --max-time 30 \
+              -X POST "$WORKER_URL/internal/config-upload-result" \
+              -H 'Content-Type: application/json' \
+              -H "X-Text-Queue-Key: $ADMIN_KEY" \
+              --data "$item"
+          done
+
+      - name: Trigger Worker sync and subscriber notifications for a changed Mix
+        if: ${{ steps.commit.outputs.sync_needed == 'true' }}
+        shell: bash
+        env:
+          WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
+          ACTION_SECRET: ${{ secrets.V2RAY_RADAR_ACTION_SECRET }}
+          EVENT_SHA: ${{ steps.commit.outputs.commit_sha }}
+          CONTENT_SHA: ${{ steps.commit.outputs.mix_sha }}
+          EVENT_REPOSITORY: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          payload=$(jq -n --arg ref 'refs/heads/main' --arg sha "$EVENT_SHA" --arg repository "$EVENT_REPOSITORY" --arg content_sha256 "$CONTENT_SHA" --arg source 'config-history-action' '{ref:$ref,sha:$sha,repository:$repository,content_sha256:$content_sha256,source:$source}')
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-all-errors --retry-delay 2 \
+            --connect-timeout 10 --max-time 45 \
+            -X POST "${WORKER_URL%/}/github/action" \
+            -H 'Content-Type: application/json' \
+            -H "X-V2SR-Action-Secret: $ACTION_SECRET" \
+            --data "$payload"
