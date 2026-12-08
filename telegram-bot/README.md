@@ -47,7 +47,7 @@ This upgrade targets the currently deployed `@V2raySubRadarBot` and the existing
 
 ## Automatic update behavior
 
-The existing GitHub Action is still the source of update signals, and no Cron trigger is needed. Its current path filter watches `Mix.txt`. When Mix changes, the Worker broadcasts the Mix update and Mix file only. Irancell/MCI remain accessible through `/irancell`, `/mci`, and `/files` for manual download.
+The existing GitHub Action is still the source of update signals; no Cloudflare Worker Cron trigger is required. GitHub Actions also has a 10-minute scheduled queue-recovery run for pending Telegram uploads. Its current path filter watches `Mix.txt`. When Mix changes, the Worker broadcasts the Mix update and Mix file only. Irancell/MCI remain accessible through `/irancell`, `/mci`, and `/files` for manual download.
 
 
 ## v5.1 — isolated external sources and visual guide
@@ -76,3 +76,36 @@ After deploying `src/index.js`, refresh Telegram's command list using the existi
 - The final `External.txt` is renamed and de-duplicated; `External-raw.txt` is retained separately for audit/reprocessing.
 - See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA.md` for setup, filtering and deployment instructions.
 - Preserve the deployed `wrangler.toml` and its real D1 ID.
+
+
+## v5.3 — immutable Mix history and private Telegram uploads
+
+- `/confighistory` shows the repository revision, actual update counter, active config count and the latest archived files. `/uploadhelp` explains the admin-only raw upload flow.
+- An allowlisted administrator can send a `.txt`, `.conf` or `.sub` document in a private chat, or paste raw configuration URIs. The bot validates UTF-8, applies the 2 MB size ceiling and a default 3 uploads / 10 minutes rate limit.
+- The upload is staged as Base64 chunks in D1. Raw data is not committed to the public Git repository. A `repository_dispatch` event starts the `Config History & Telegram Upload Processor` workflow; the Action fetches the payload from an authenticated Worker endpoint, validates and renames entries using the existing `SkyBit-<number>_yyyy-MM-dd_HH-mm` convention, archives the outgoing `Mix.txt`, updates the manifest and commits the result.
+- After the Worker callback, D1 payload chunks are deleted. The audit row remains with file metadata, input/output hashes, status, duplicate/invalid counts and revision information.
+- Uploads that contain no valid entries or are logically identical to the active set do not replace `Mix.txt` and do not consume an update count. The processing step is idempotent across a GitHub Actions retry.
+- `/adminstatus` includes upload queue totals and the latest upload ID/status. The admin panel also links to `/uploadhelp` and `/confighistory`.
+
+### Required v5.3 D1 migration
+
+Run exactly once against the existing D1 database:
+
+```powershell
+npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_config_uploads.sql
+```
+
+### Required configuration
+
+1. Add `GITHUB_WRITE_TOKEN` as a Cloudflare Worker secret. Use a fine-grained PAT restricted to `mehrdadmb2/V2ray_Sub` with `Contents: Read and write`, which is the documented permission for GitHub's Create repository dispatch event API.
+2. In GitHub Repository Actions secrets, set `V2RAY_RADAR_WORKER_URL`, `V2RAY_RADAR_ACTION_SECRET` (same value as Worker `GITHUB_ACTION_SECRET`) and `ADMIN_KEY` (same value as the Worker's `ADMIN_KEY`).
+3. Enable `Settings → Actions → General → Workflow permissions → Read and write permissions`.
+4. Merge the three `CONFIG_UPLOAD_*` variables from this sample `wrangler.toml` into the deployed Worker config. Preserve the real D1 `database_id`; this repository ZIP contains a placeholder value.
+5. Deploy and refresh Telegram's command list through the existing authenticated `POST /admin/setup` endpoint.
+
+Full PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA.md`.
+
+
+### پایداری صف آپلود در نسخه 5.3
+
+Workflow مرکزی همهٔ آپلودهای `queued` و `processing` را از Endpoint داخلی صف D1 بازیابی می‌کند؛ یک Sweep زمان‌بندی‌شدهٔ ۱۰ دقیقه‌ای نیز برای بازیابی رویدادهای ازدست‌رفته در نظر گرفته شده است. در هر اجرا حداکثر ۱۰۰ مورد دریافت می‌شود. محتوای خام هرگز Commit نمی‌شود.

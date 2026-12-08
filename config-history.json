@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "updateCount": 0,
+  "totalArchivedVersions": 0,
+  "timezone": "Asia/Tehran",
+  "initializedAt": "2026-12-08T17:47:56.687Z",
+  "lastUpdatedAt": null,
+  "current": {
+    "version": 0,
+    "file": "Mix.txt",
+    "sha256": "791508215581d07075e314e2cb138ebb912e1d72592bcd79c2ae64439a437cfb",
+    "configCount": 182,
+    "bytes": 39788,
+    "updatedAt": null,
+    "source": "baseline",
+    "archivePath": null,
+    "logicalSha256": "5079eedee2611e76271190a27cf411836afe6432202f8ba32b2b5508666831bb"
+  },
+  "archivedVersions": []
+}

@@ -1,0 +1,87 @@
+(() => {
+  'use strict';
+  const manifestUrl = new URL('./config-history.json', document.baseURI).href;
+  const repoBase = 'https://github.com/mehrdadmb2/V2ray_Sub';
+  const $ = id => document.getElementById(id);
+  const number = value => new Intl.NumberFormat('fa-IR').format(Number(value || 0));
+  const bytes = value => {
+    const n = Number(value || 0);
+    if (!n) return '۰ B';
+    const units = ['B', 'KB', 'MB', 'GB'];
+    const index = Math.min(Math.floor(Math.log(n) / Math.log(1024)), units.length - 1);
+    return `${new Intl.NumberFormat('fa-IR', { maximumFractionDigits: 1 }).format(n / (1024 ** index))} ${units[index]}`;
+  };
+  const date = value => {
+    if (!value) return 'ثبت نشده';
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) return 'نامشخص';
+    return new Intl.DateTimeFormat('fa-IR', { timeZone: 'Asia/Tehran', dateStyle: 'medium', timeStyle: 'short' }).format(parsed);
+  };
+  function status(message, type = '') {
+    const el = $('configHistoryStatus');
+    if (!el) return;
+    el.className = `config-history-status${type ? ` is-${type}` : ''}`;
+    el.textContent = message;
+  }
+  function make(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text != null) node.textContent = text;
+    return node;
+  }
+  function renderArchive(items) {
+    const list = $('configHistoryList');
+    if (!list) return;
+    list.replaceChildren();
+    const archive = Array.isArray(items) ? items : [];
+    $('configArchiveCount').textContent = `${number(archive.length)} نسخه`;
+    if (!archive.length) {
+      list.append(make('div', 'config-history-empty', 'هنوز نسخهٔ قبلی آرشیو نشده است. اولین جایگزینی واقعی Mix.txt این فهرست را ایجاد می‌کند.'));
+      return;
+    }
+    for (const item of archive.slice(0, 6)) {
+      const row = make('div', 'config-history-item');
+      row.append(make('span', 'config-history-version', `v${Number(item.version || 0)}`));
+      const meta = make('div', 'config-history-meta');
+      meta.append(make('strong', '', `${number(item.configCount || 0)} کانفیگ · ${date(item.archivedAt || item.updatedAt)}`));
+      meta.append(make('small', '', `${item.source || 'source unknown'} · SHA ${String(item.sha256 || '').slice(0, 12)}…`));
+      row.append(meta);
+      if (item.archivePath) {
+        const link = make('a', '', 'دریافت نسخه');
+        link.href = `${repoBase}/blob/main/${String(item.archivePath).split('/').map(encodeURIComponent).join('/')}`;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        const icon = make('i', 'fas fa-download');
+        icon.setAttribute('aria-hidden', 'true');
+        link.prepend(icon);
+        row.append(link);
+      }
+      list.append(row);
+    }
+  }
+  async function load() {
+    status('در حال دریافت تاریخچه…');
+    try {
+      const response = await fetch(manifestUrl, { cache: 'no-store', headers: { accept: 'application/json' } });
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const data = await response.json();
+      if (!data || !data.current || !Array.isArray(data.archivedVersions)) throw new Error('Invalid config history manifest');
+      const current = data.current;
+      $('configUpdateCount').textContent = number(data.updateCount || 0);
+      $('configCurrentVersion').textContent = `v${Number(current.version || 0)}`;
+      $('configActiveCount').textContent = number(current.configCount || 0);
+      $('configCurrentBytes').textContent = bytes(current.bytes || 0);
+      $('configLastUpdated').textContent = `آخرین تغییر: ${date(current.updatedAt || data.lastUpdatedAt)}`;
+      renderArchive(data.archivedVersions);
+      status(`همگام با مخزن · SHA ${String(current.sha256 || '').slice(0, 10)}…`, 'ok');
+    } catch (error) {
+      status('تاریخچه فعلاً در دسترس نیست؛ لینک اشتراک اصلی همچنان فعال است.', 'error');
+      $('configHistoryList')?.replaceChildren(make('div', 'config-history-empty', String(error?.message || error)));
+      console.warn('V2ray_Sub config history:', error);
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load, { once: true });
+  else load();
+  window.addEventListener('online', load, { passive: true });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+})();

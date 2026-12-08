@@ -27,7 +27,7 @@
             platformName: "V2ray_Sub",
             platformType: "web",
             environment: "production",
-            appVersion: "V5.2",
+            appVersion: "V5.3",
             requestTimeoutMs: 12000,
             heartbeatMs: 30000,
             queueFlushMs: 60000
@@ -1795,6 +1795,7 @@ body.v5-lock{overflow:hidden}
 </style>
 
     <link rel="stylesheet" href="./assets/css/external-sources.css" />
+    <link rel="stylesheet" href="./assets/css/config-history.css" />
 </head>
 
 <body>
@@ -1830,7 +1831,7 @@ body.v5-lock{overflow:hidden}
             <div class="logo-area">
                 <span class="logo-icon"><i class="fas fa-satellite-dish"></i></span>
                 <span class="logo-text">V2ray_Sub</span>
-                <span class="logo-badge"><i class="fas fa-code-branch"></i> v5.1</span>
+                <span class="logo-badge"><i class="fas fa-code-branch"></i> v5.3</span>
             </div>
             <div class="status-chip">
                 <span class="status-dot"></span>
@@ -1996,6 +1997,35 @@ body.v5-lock{overflow:hidden}
             </div>
             <button class="copy-btn" data-target="subMix"><i class="far fa-copy"></i> کپی اصلی</button>
         </div>
+
+        <section class="config-history-panel" id="config-history" aria-labelledby="config-history-title">
+            <div class="config-history-head">
+                <div>
+                    <span class="config-history-kicker"><i class="fas fa-code-branch"></i> VERSION CONTROL · LIVE DATA</span>
+                    <h3 id="config-history-title">تاریخچه و وضعیت نسخه‌های کانفیگ</h3>
+                    <p>هر بار که Mix.txt واقعاً تغییر کند، نسخهٔ قبلی به‌صورت خودکار آرشیو می‌شود.</p>
+                </div>
+                <a class="config-history-repo" href="https://github.com/mehrdadmb2/V2ray_Sub/blob/main/CONFIG_HISTORY.md" target="_blank" rel="noopener"><i class="fas fa-clock-rotate-left"></i> دفترچه کامل تاریخچه</a>
+            </div>
+            <div class="config-history-metrics" aria-live="polite">
+                <div class="config-metric config-metric-primary"><span>تعداد آپدیت‌ها</span><strong id="configUpdateCount">—</strong><small>Config update counter</small></div>
+                <div class="config-metric"><span>نسخه فعال</span><strong id="configCurrentVersion">v—</strong><small>Current revision</small></div>
+                <div class="config-metric"><span>کانفیگ‌های فعال</span><strong id="configActiveCount">—</strong><small>Validated entries</small></div>
+                <div class="config-metric"><span>حجم Mix.txt</span><strong id="configCurrentBytes">—</strong><small>Published file size</small></div>
+            </div>
+            <div class="config-history-footer">
+                <span class="config-history-status" id="configHistoryStatus"><i class="fas fa-circle-notch fa-spin"></i> در حال دریافت تاریخچه…</span>
+                <span id="configLastUpdated">آخرین تغییر: —</span>
+            </div>
+            <div class="config-history-list-wrap">
+                <div class="config-history-list-title"><b><i class="fas fa-box-archive"></i> نسخه‌های قبلی</b><span id="configArchiveCount">۰ نسخه</span></div>
+                <div class="config-history-list" id="configHistoryList"><div class="config-history-empty">در حال بارگذاری نسخه‌های آرشیو…</div></div>
+            </div>
+            <div class="config-history-actions">
+                <a href="https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/main/config-history.json" target="_blank" rel="noopener"><i class="fas fa-brackets-curly"></i> دادهٔ JSON</a>
+                <a href="https://github.com/mehrdadmb2/V2ray_Sub/tree/main/archive/configs" target="_blank" rel="noopener"><i class="fas fa-folder-open"></i> پوشهٔ آرشیو</a>
+            </div>
+        </section>
 
         <!-- لینک‌های قدیمی (غیرفعال) -->
         <details style="margin-top:0.5rem;">
@@ -2545,7 +2575,7 @@ body.v5-lock{overflow:hidden}
         <div class="external-brandline">
           <span class="external-mark"><i class="fas fa-satellite-dish"></i></span>
           <span class="external-eyebrow">SEPARATE WORKSPACE · OPT-IN SOURCES</span>
-          <span class="external-version">V5.2 / LAB</span>
+          <span class="external-version">V5.3 / LAB</span>
         </div>
         <div class="external-title-row">
           <div>
@@ -3902,5 +3932,6 @@ body.v5-lock{overflow:hidden}
 </script>
   <script src="./assets/js/theme-controller.js" defer></script>
   <script src="./assets/js/external-sources.js" defer></script>
+  <script src="./assets/js/config-history.js" defer></script>
 </body>
 </html>

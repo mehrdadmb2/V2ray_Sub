@@ -8,6 +8,10 @@
 [![License](https://img.shields.io/badge/License-MIT-2ea44f?style=for-the-badge)](LICENSE)
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-22272e?style=for-the-badge&logo=githubpages)](https://mehrdadmb2.github.io/V2ray_Sub/)
 [![Raw Subscription](https://img.shields.io/badge/Subscription-Mix-blueviolet?style=for-the-badge&logo=github)](https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt)
+[![Config History Action](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml)
+[![Config Updates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.updateCount&label=config%20updates&color=0ea5e9&style=for-the-badge)](config-history.json)
+[![Active Revision](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.version&label=active%20revision&color=8b5cf6&style=for-the-badge)](CONFIG_HISTORY.md)
+[![Active Configs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.configCount&label=active%20configs&color=16a34a&style=for-the-badge)](Mix.txt)
 
 ---
 
@@ -26,6 +30,9 @@
 - [افزودن Subscription در V2rayNG](#-افزودن-subscription-در-v2rayng)
 - [افزودن Subscription در NPV Tunnel](#-افزودن-subscription-در-npv-tunnel)
 - [مدیریت و بررسی کانفیگ‌ها](#-مدیریت-و-بررسی-کانفیگها)
+- [تاریخچه نسخه و آرشیو خودکار](#-تاریخچه-نسخه-و-آرشیو-خودکار)
+- [آپلود خودکار از ربات تلگرام](#-آپلود-خودکار-از-ربات-تلگرام)
+- [معماری پایداری و اتوماسیون](#-معماری-پایداری-و-اتوماسیون)
 - [فرمت‌ها و پروتکل‌های پشتیبانی‌شده](#-فرمتها-و-پروتکلهای-پشتیبانیشده)
 - [دانلود و Releaseها](#-دانلود-و-releaseها)
 - [جزئیات GitHub پروژه](#-جزئیات-github-پروژه)
@@ -112,6 +119,51 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 ```
 
 > این فایل نیز در ساختار مرجع پروژه به‌عنوان لینک قدیمی/آرشیوی نگهداری می‌شود.
+
+---
+
+# 📈 تاریخچه نسخه و آرشیو خودکار
+
+وضعیت نسخهٔ اصلی `Mix.txt` در فایل ساختاریافتهٔ [`config-history.json`](config-history.json) نگهداری می‌شود و دفترچهٔ خوانای [`CONFIG_HISTORY.md`](CONFIG_HISTORY.md) از روی همان داده به‌صورت خودکار ساخته می‌شود. این فایل مرجع واحد برای شمارنده و اطلاعات هر Revision است.
+
+| مؤلفه | عملکرد |
+|---|---|
+| `config-history.json` | شمارندهٔ کل آپدیت‌های واقعی، نسخهٔ فعال، SHA-256، تعداد کانفیگ‌ها و فهرست آرشیو |
+| `archive/configs/` | فایل کامل هر نسخهٔ قبلی، بدون بازنویسی نسخه‌های منتشرشده |
+| `CONFIG_HISTORY.md` | گزارش انسانی و لینک مستقیم دانلود نسخه‌های قبلی |
+| `config-history.yml` | شناسایی تغییرات مستقیم `Mix.txt` و اجرای پردازش آپلودهای تلگرام |
+
+**قانون شمارنده:** برای ویرایش مستقیم `Mix.txt` در GitHub، هر تغییر محتوایی ثبت‌شده در Commit یک Revision محسوب می‌شود؛ فایل قبلی پیش از جایگزینی آرشیو و شمارنده یک واحد افزایش می‌یابد. در مسیر آپلود تلگرام، مقایسه بر اساس هویت منطقی سرورها انجام می‌شود؛ ارسال دوبارهٔ همان مجموعه، حتی با نام یا Fragment متفاوت، و نیز ورودی نامعتبر Revision جدید نمی‌سازد. نسخهٔ قبلی پیش از انتشار نسخهٔ جدید در `archive/configs/` ذخیره می‌شود.
+
+در همین صفحه، بخش «تاریخچه و وضعیت نسخه‌های کانفیگ» دادهٔ زندهٔ همین Manifest را نشان می‌دهد؛ هنگام آفلاین بودن، نسخهٔ cache‌شده فقط به‌عنوان fallback استفاده می‌شود و در اولین اتصال مجدد با GitHub همگام خواهد شد.
+
+## 📤 آپلود خودکار از ربات تلگرام
+
+ربات [@V2raySubRadarBot](https://t.me/V2raySubRadarBot) برای مدیران ثبت‌شده قابلیت دریافت کانفیگ خام دارد. در گفت‌وگوی خصوصی ربات، `/uploadhelp` را بزن و فایل متنی با پسوند `.txt`، `.conf` یا `.sub` را به شکل **Document** ارسال کن؛ ارسال URIها به شکل متن نیز پشتیبانی می‌شود.
+
+جریان پردازش:
+
+1. فقط Telegram IDهای موجود در `ADMIN_TELEGRAM_IDS` مجاز به آپلود هستند.
+2. ورودی UTF-8 بررسی می‌شود؛ حجم پیش‌فرض حداکثر ۲ مگابایت و محدودیت نرخ ۳ درخواست در ۱۰ دقیقه برای هر مدیر است.
+3. محتوای خام در قطعه‌های موقت D1 ذخیره می‌شود و **هیچ‌وقت به Commit یا تاریخچهٔ مخزن عمومی وارد نمی‌شود**.
+4. GitHub Actions از مسیر داخلی احراز هویت‌شده Worker ورودی را دریافت، URIها را اعتبارسنجی، تکراری‌ها را حذف و نام‌ها را با پیشوند `SkyBit-`، شماره و زمان `Asia/Tehran` بازسازی می‌کند.
+5. نسخهٔ فعال قبلی آرشیو و شمارنده به‌روزرسانی ثبت می‌شود؛ سپس `Mix.txt` جدید Commit و Worker برای همگام‌سازی D1 و اعلان مشترکان فراخوانی می‌شود.
+6. پس از ثبت نتیجه، قطعه‌های موقت D1 حذف می‌شوند و ربات گزارش موفقیت، عدم تغییر یا خطا را به فرستنده می‌دهد.
+
+برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA.md`](README_UPGRADE_FA.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
+
+## 🛡 معماری پایداری و اتوماسیون
+
+- **Single source of truth:** `Mix.txt` فایل فعال، `config-history.json` مرجع تاریخچه و `CONFIG_HISTORY.md` خروجی نمایشی است.
+- **Serial updates:** یک `concurrency group` در GitHub Actions جلوی اجرای هم‌زمان پردازش‌های آرشیو/جایگزینی را می‌گیرد؛ هر اجرا صف پایدار D1 را تخلیه می‌کند و Workflow هر ۱۰ دقیقه برای بازیابی آپلودهای معطل اجرا می‌شود.
+- **Integrity:** برای هر نسخه SHA-256 ثبت می‌شود و فایل خام هنگام دریافت از D1 دوباره با هش ورودی تطبیق داده می‌شود.
+- **Safe fallback:** ورودی نامعتبر یا تکراری فایل فعال را تغییر نمی‌دهد؛ خطای Git push نیز به‌عنوان انتشار موفق گزارش نمی‌شود.
+- **Private staging:** payload موقت در D1 قطعه‌بندی و بعد از Callback حذف می‌شود؛ فقط متادیتای audit باقی می‌ماند.
+- **D1 audit:** وضعیت‌های received، queued، processing، success، unchanged و failed برای بررسی و عیب‌یابی ذخیره می‌شوند.
+- **Responsive dashboard:** نسخه، شمارنده، تعداد کانفیگ و آرشیو در دسکتاپ و موبایل از Manifest زنده بارگذاری می‌شود.
+- **Cache strategy:** Service Worker برای داده‌های JSON پویا ابتدا شبکه را بررسی می‌کند و فقط در حالت آفلاین از cache استفاده می‌کند.
+
+برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۳](README_UPGRADE_FA.md) را ببینید.
 
 ---
 

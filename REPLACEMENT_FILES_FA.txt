@@ -1,30 +1,40 @@
-V2ray_Sub v5.2 · External Lab & Config Renamer
+V2ray_Sub 5.3 — فایل‌های کامل جایگزین و افزوده‌شده
 
-فایل‌ها را با حفظ مسیرهای نسبی در ریشهٔ ریپو قرار بده. فایل telegram-bot/wrangler.toml را جایگزین نکن؛ شناسه واقعی D1 و تنظیمات Worker مستقرشده را حفظ کن. Mix.txt، Irancell.txt، Mci.txt و Migrationهای قبلی D1 نیز نباید جایگزین یا حذف شوند.
+نکات قبل از کپی:
+- ساختار پوشه‌ها را حفظ کن.
+- Mix.txt، Irancell.txt، Mci.txt و MCI/Irancell های مستقرشده را از روی ZIP بازنویسی نکن.
+- telegram-bot/wrangler.toml داخل ZIP نمونه است و database_id آن Placeholder است؛ فایل واقعی مستقرشده را نگه دار و فقط متغیرهای upload را Merge کن.
+- Migration جدید فقط upgrade_004_config_uploads.sql است؛ Migrationهای قبلی را حذف یا دوباره اجرا نکن.
 
-فایل‌های کامل جایگزین/افزوده‌شده:
+فایل‌های جدید:
+- config-history.json
+- CONFIG_HISTORY.md
+- archive/configs/.gitkeep
+- incoming/config-uploads/.gitkeep
+- scripts/config-history.mjs
+- scripts/sync-config-history.mjs
+- scripts/process-telegram-uploads.mjs
+- scripts/config-history.test.mjs
+- .github/workflows/config-history.yml
+- assets/css/config-history.css
+- assets/js/config-history.js
+- telegram-bot/database/upgrade_004_config_uploads.sql
+- README_UPGRADE_FA.md
+
+فایل‌های کامل جایگزین/به‌روزشده:
+- README.md
+- README_SETUP_FA.md
 - index.html
-- assets/css/external-sources.css
-- assets/js/external-sources.js
-- assets/js/theme-controller.js
-- data/external-sources.json
-- data/external-sources-status.json
-- data/external-raw-index.json
-- data/external-processed.json
-- scripts/fetch-external-sources.mjs
-- scripts/fetch-external-sources.test.mjs
-- scripts/process-external-subscriptions.mjs
-- scripts/process-external-subscriptions.test.mjs
-- .github/workflows/external-sources-check.yml
+- sw.js
+- .github/workflows/v2ray-sub-radar-notify.yml
 - .github/workflows/external-renamer.yml
-- External-raw.txt
-- External.txt
+- .github/workflows/external-sources-check.yml
+- scripts/config-history.test.mjs
 - telegram-bot/src/index.js
 - telegram-bot/package.json
 - telegram-bot/README.md
-- telegram-bot/EXTERNAL_LAB_FA.md
-- telegram-bot/CHANGELOG_v5_2.md
-- README_UPGRADE_FA.md
-- REPLACEMENT_FILES_FA.txt
+- telegram-bot/wrangler.toml (فقط به‌عنوان مرجع متغیرها؛ روی Wrangler فعال کپی نکن)
 
-راهنمای کامل راه‌اندازی و Secrets در README_UPGRADE_FA.md است.
+دیتای اصلی کانفیگ و فایل‌های آرشیوی قدیمی باید در Repository موجود حفظ شوند.
+
+راهنمای کامل استقرار در README_UPGRADE_FA.md است.

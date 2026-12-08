@@ -1,9 +1,26 @@
-const CACHE='v2ray-sub-pro-v5';
-const CORE=['./','./index.html','./manifest.json','./assets/css/app.css','./assets/js/app.js'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
-  if(e.request.method!=='GET')return;
-  const url=new URL(e.request.url);
-  if(url.origin===location.origin){e.respondWith(caches.match(e.request).then(cached=>cached||fetch(e.request).then(r=>{const copy=r.clone();caches.open(CACHE).then(c=>c.put(e.request,copy));return r}).catch(()=>cached||caches.match('./index.html'))));}
+const CACHE = 'v2ray-sub-pro-v6';
+const CORE = [
+  './', './index.html', './manifest.json', './sw.js',
+  './assets/css/app.css', './assets/css/external-sources.css', './assets/css/config-history.css',
+  './assets/js/app.js', './assets/js/theme-controller.js', './assets/js/external-sources.js', './assets/js/config-history.js',
+];
+const DYNAMIC_JSON = new Set(['config-history.json', 'data/external-sources-status.json', 'data/external-processed.json']);
+self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE).map(key => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', event => {
+  if (event.request.method !== 'GET') return;
+  const url = new URL(event.request.url);
+  if (url.origin !== self.location.origin) return;
+  const relative = url.pathname.replace(new URL(self.registration.scope).pathname, '').replace(/^\//, '');
+  if (DYNAMIC_JSON.has(relative)) {
+    event.respondWith(fetch(event.request, { cache: 'no-store' }).then(response => {
+      if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
+      return response;
+    }).catch(async () => (await caches.match(event.request)) || new Response('{}', { status: 503, headers: { 'content-type': 'application/json' } })));
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
+    if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
+    return response;
+  }).catch(() => cached || caches.match('./index.html'))));
 });

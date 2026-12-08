@@ -14,12 +14,13 @@
 const APP = {
   name: 'V2ray Sub Radar',
   username: '@V2raySubRadarBot',
-  version: '5.2.0',
+  version: '5.3.0',
   siteUrl: 'https://mehrdadmb2.github.io/V2ray_Sub/',
   subscriptionUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt',
   externalStatusUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/data/external-sources-status.json',
   externalFileUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/External.txt',
   externalProcessedUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/data/external-processed.json',
+  configHistoryUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/config-history.json',
   repoUrl: 'https://github.com/mehrdadmb2/V2ray_Sub',
   repoApi: 'https://api.github.com/repos/mehrdadmb2/V2ray_Sub',
   webhookPath: '/telegram/webhook',
@@ -30,6 +31,9 @@ const APP = {
   maxArchiveLinesPerSnapshot: 8000,
   maxDocumentBytes: 50 * 1024 * 1024,
   maxExternalDocumentBytes: 12 * 1024 * 1024,
+  defaultConfigUploadMaxBytes: 2_000_000,
+  configUploadRateLimit: 3,
+  configUploadRateWindowMinutes: 10,
   defaultBroadcastBatch: 2,
   maxBroadcastAttemptsPerUser: 3,
   adminUserPageSize: 5,
@@ -86,7 +90,9 @@ const COMMANDS = [
   { command: 'start', description: '🚀 شروع و دریافت آخرین نسخه' },
   { command: 'latest', description: '🆕 آخرین نسخه + جزئیات' },
   { command: 'text', description: '📋 همه کانفیگ‌ها به‌صورت متن قابل کپی' },
-  { command: 'history', description: '🗃 انتخاب نسخه‌های قدیمی‌تر' },
+  { command: 'history', description: '🗃 انتخاب Snapshotهای D1' },
+  { command: 'confighistory', description: '📈 تاریخچه نسخه و شمارنده کانفیگ' },
+  { command: 'uploadhelp', description: '📤 راهنمای آپلود کانفیگ خام (مدیر)' },
   { command: 'country', description: '🌍 دریافت کانفیگ‌های یک کشور' },
   { command: 'protocol', description: '🔌 دریافت کانفیگ‌های یک پروتکل' },
   { command: 'stats', description: '📊 آمار کامل کانفیگ‌ها' },
@@ -542,12 +548,16 @@ function mainKeyboard() {
         { text: '📋 کانفیگ‌ها به‌صورت متن', callback_data: 'text:latest' },
       ],
       [
-        { text: '🗃 نسخه‌های قبلی', callback_data: 'history' },
-        { text: '🌍 فیلتر کشور', callback_data: 'countrylist:latest' },
+        { text: '🗃 آرشیو Snapshotها', callback_data: 'history' },
+        { text: '📈 تاریخچه کانفیگ', callback_data: 'config-history' },
       ],
       [
+        { text: '🌍 فیلتر کشور', callback_data: 'countrylist:latest' },
         { text: '🔌 فیلتر پروتکل', callback_data: 'protolist:latest' },
+      ],
+      [
         { text: '📊 آمار', callback_data: 'stats' },
+        { text: '📤 آپلود کانفیگ خام', callback_data: 'upload-help' },
       ],
       [
         { text: '🌐 وب‌سایت', url: APP.siteUrl },
@@ -1943,6 +1953,331 @@ async function sendNpvGuide(env, chatId) {
   );
 }
 
+async function fetchConfigHistory(env) {
+  const url = new URL(APP.configHistoryUrl);
+  url.searchParams.set('v', String(Date.now()));
+  const response = await fetchWithTimeout(url.toString(), {
+    headers: { accept: 'application/json', 'cache-control': 'no-cache' },
+  }, 10000);
+  if (!response.ok) throw new Error(`Config history HTTP ${response.status}`);
+  const history = await response.json();
+  if (!history || history.schemaVersion !== 1 || !history.current) throw new Error('ساختار فایل تاریخچه معتبر نیست.');
+  return history;
+}
+
+function githubRepoPath(pathValue) {
+  return String(pathValue || '').split('/').map(encodeURIComponent).join('/');
+}
+
+async function replyConfigHistory(env, chatId) {
+  try {
+    const history = await fetchConfigHistory(env);
+    const current = history.current || {};
+    const entries = (history.archivedVersions || []).slice(0, 6).map(item => {
+      const archive = item.archivePath
+        ? ` · <a href="${escapeHtml(`${APP.repoUrl}/blob/${env.REPO_BRANCH || 'main'}/${githubRepoPath(item.archivePath)}`)}">فایل آرشیو</a>`
+        : '';
+      return `🗃 <b>v${Number(item.version || 0)}</b> · ${formatNumber(item.configCount || 0)} کانفیگ · ${escapeHtml(formatTehran(item.archivedAt))}${archive}`;
+    });
+    const body = `<blockquote>📈 <b>تاریخچه نسخه‌های Mix</b>
+🔢 شمارنده به‌روزرسانی: <b>${formatNumber(history.updateCount || 0)}</b>
+🏷 نسخه فعال: <b>v${Number(current.version || 0)}</b>
+🧩 کانفیگ فعال: <b>${formatNumber(current.configCount || 0)}</b>
+📦 حجم فایل: <b>${escapeHtml(formatBytes(current.bytes || 0))}</b>
+🕒 آخرین تغییر: <b>${escapeHtml(current.updatedAt ? formatTehran(current.updatedAt) : 'نسخه پایه')}</b></blockquote>
+${entries.length ? `<b>نسخه‌های آرشیوشده</b>\n${entries.join('\n')}` : 'هنوز نسخه‌ای جایگزین نشده است؛ اولین نسخه قبلی پس از آپدیت بعدی آرشیو می‌شود.'}
+
+🔗 <a href="${escapeHtml(APP.repoUrl)}/blob/${env.REPO_BRANCH || 'main'}/CONFIG_HISTORY.md">دفترچه تاریخچه کامل</a>
+🌐 <a href="${escapeHtml(APP.siteUrl)}">داشبورد GitHub Pages</a>`;
+    await sendHtmlMessage(env, chatId, body, mainKeyboard());
+  } catch (error) {
+    await sendHtmlMessage(env, chatId, `⚠️ دریافت تاریخچه ممکن نشد.\n<code>${escapeHtml(String(error?.message || error).slice(0, 200))}</code>`, mainKeyboard());
+  }
+}
+
+async function replyUploadHelp(env, chatId, userId) {
+  if (!isTelegramAdmin(env, userId)) {
+    await sendHtmlMessage(env, chatId, '⛔ آپلود و جایگزینی کانفیگ فقط برای مدیر ثبت‌شده و در گفت‌وگوی خصوصی فعال است.', mainKeyboard());
+    return;
+  }
+  await sendHtmlMessage(env, chatId, `<blockquote>📤 <b>آپدیت خودکار Mix.txt</b>
+فایل خام کانفیگ را به‌صورت <b>Document</b> ارسال کن؛ یا چند URI را در یک پیام متنی Paste کن.</blockquote>
+<b>فرمت‌های قابل قبول</b>
+<code>.txt · .conf · .sub</code>
+
+<b>کارهایی که سیستم انجام می‌دهد</b>
+1. استخراج URIها و بررسی پروتکل/ساختار
+2. حذف تکراری‌ها و کنارگذاشتن موارد نامعتبر
+3. نام‌گذاری <code>SkyBit-0</code>، <code>SkyBit-1</code> و ... با تاریخ و ساعت تهران
+4. حفظ اطلاعات اتصال و تنظیم نام VMess در فیلد <code>ps</code>
+5. آرشیو Mix قبلی، افزایش شمارنده و جایگزینی فایل اصلی
+6. همگام‌سازی D1 و ارسال اعلان به مشترکان
+
+حد مجاز فعلی: <b>${escapeHtml(formatBytes(Number(env.CONFIG_UPLOAD_MAX_BYTES || APP.defaultConfigUploadMaxBytes)))}</b>. اگر فایل شامل کانفیگ معتبر نباشد یا محتوای آن با نسخه فعلی یکسان باشد، Mix قبلی دست‌نخورده می‌ماند.`, mainKeyboard());
+}
+
+function safeIncomingFileName(value) {
+  const name = String(value || 'telegram-upload.txt').split(/[\\/]/).pop().trim();
+  return name.slice(0, 120) || 'telegram-upload.txt';
+}
+
+async function fetchTelegramDocument(env, document) {
+  const maxBytes = Math.max(1024, Math.min(Number(env.CONFIG_UPLOAD_MAX_BYTES || APP.defaultConfigUploadMaxBytes), 8_000_000));
+  if (Number(document.file_size || 0) > maxBytes) throw new Error(`حجم فایل بیش از سقف ${formatBytes(maxBytes)} است.`);
+  const fileInfo = await sendTelegram(env, 'getFile', { file_id: document.file_id });
+  if (!fileInfo?.file_path) throw new Error('Telegram مسیر دانلود فایل را برنگرداند.');
+  const token = String(env.TELEGRAM_BOT_TOKEN || '');
+  const response = await fetchWithTimeout(`https://api.telegram.org/file/bot${token}/${fileInfo.file_path}`, {}, 20000);
+  if (!response.ok) throw new Error(`دانلود فایل تلگرام ناموفق بود: HTTP ${response.status}`);
+  const declared = Number(response.headers.get('content-length') || fileInfo.file_size || 0);
+  if (declared > maxBytes) throw new Error(`حجم فایل بیش از سقف ${formatBytes(maxBytes)} است.`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+  if (!bytes.length || bytes.byteLength > maxBytes) throw new Error('فایل خالی است یا از محدودیت حجم عبور کرده است.');
+  let text;
+  try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes); }
+  catch { throw new Error('فایل باید متن UTF-8 باشد؛ فایل فشرده یا باینری پذیرفته نمی‌شود.'); }
+  return { text, bytes, fileName: safeIncomingFileName(document.file_name) };
+}
+
+async function cleanupConfigUploadQueue(env) {
+  const now = nowIso();
+  // A lost/disabled GitHub Actions run must not leave private raw configs in D1 indefinitely.
+  await env.DB.prepare(`
+    DELETE FROM config_upload_chunks
+    WHERE upload_id IN (
+      SELECT upload_id FROM config_uploads
+      WHERE status IN ('received','queued','processing')
+        AND updated_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-24 hours')
+    )
+  `).run();
+  await env.DB.prepare(`
+    UPDATE config_uploads
+    SET status = 'failed', error_message = COALESCE(error_message, 'Upload staging expired after 24 hours without a completed GitHub Actions callback.'),
+        updated_at = ?1, completed_at = ?1
+    WHERE status IN ('received','queued','processing')
+      AND updated_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-24 hours')
+  `).bind(now).run();
+  await env.DB.prepare(`
+    DELETE FROM config_upload_chunks
+    WHERE upload_id IN (SELECT upload_id FROM config_uploads WHERE completed_at IS NOT NULL AND completed_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-180 days'))
+  `).run();
+  await env.DB.prepare(`DELETE FROM config_uploads WHERE completed_at IS NOT NULL AND completed_at < strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-180 days')`).run();
+}
+
+async function enqueueConfigUpload(env, { chatId, userId, fileName, text, source = 'telegram_document' }) {
+  const maxBytes = Math.max(1024, Math.min(Number(env.CONFIG_UPLOAD_MAX_BYTES || APP.defaultConfigUploadMaxBytes), 2_000_000));
+  const bytes = new TextEncoder().encode(String(text || ''));
+  if (!bytes.length) throw new Error('محتوای فایل خالی است.');
+  if (bytes.byteLength > maxBytes) throw new Error(`حجم ورودی بیش از سقف ${formatBytes(maxBytes)} است.`);
+  if (String(text).includes('\u0000')) throw new Error('ورودی شامل داده باینری است.');
+  const candidates = extractConfigLines(text);
+  if (!candidates.length || !candidates.some(isConfigCandidate)) throw new Error('هیچ کانفیگ قابل‌شناسایی در ورودی پیدا نشد.');
+  if (!env.DB) throw new Error('اتصال D1 در Worker تنظیم نشده است.');
+  await cleanupConfigUploadQueue(env);
+
+  // The raw subscription is kept in private D1 staging chunks. It is never written to
+  // the public Git repository or its commit history.
+  const githubToken = String(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN || '');
+  if (!githubToken) throw new Error('Secret با نام GITHUB_WRITE_TOKEN در Cloudflare تنظیم نشده است.');
+  const repoOwner = String(env.REPO_OWNER || 'mehrdadmb2');
+  const repoName = String(env.REPO_NAME || 'V2ray_Sub');
+  const maxPerWindow = Math.max(1, Math.min(Number(env.CONFIG_UPLOAD_RATE_LIMIT || APP.configUploadRateLimit), 10));
+  const windowMinutes = Math.max(1, Math.min(Number(env.CONFIG_UPLOAD_RATE_WINDOW_MINUTES || APP.configUploadRateWindowMinutes), 60));
+  const recent = await env.DB.prepare(`
+    SELECT COUNT(*) AS count FROM config_uploads
+    WHERE user_id = ?1 AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?2)
+  `).bind(String(userId), `-${windowMinutes} minutes`).first();
+  if (Number(recent?.count || 0) >= maxPerWindow) throw new Error(`برای جلوگیری از آپلودهای پشت‌سرهم، حداکثر ${maxPerWindow} آپلود در ${windowMinutes} دقیقه مجاز است.`);
+
+  const uploadId = `upload_${Date.now()}_${crypto.randomUUID().replace(/-/g, '')}`;
+  const inputSha = await sha256Hex(bytes);
+  const timestamp = nowIso();
+  await env.DB.prepare(`
+    INSERT INTO config_uploads(
+      upload_id, chat_id, user_id, file_name, source_type, status,
+      input_sha256, input_bytes, candidate_count, created_at, updated_at
+    ) VALUES (?1, ?2, ?3, ?4, ?5, 'received', ?6, ?7, ?8, ?9, ?9)
+  `).bind(uploadId, String(chatId), String(userId), safeIncomingFileName(fileName), source, inputSha, bytes.byteLength, candidates.length, timestamp).run();
+
+  // Use 24,000-byte chunks (a multiple of 3) so their Base64 strings can be
+  // concatenated without padding gaps. This keeps each D1 statement modest.
+  const chunkSize = 24_000;
+  const statements = [];
+  for (let offset = 0, index = 0; offset < bytes.length; offset += chunkSize, index += 1) {
+    const chunk = bytes.subarray(offset, Math.min(offset + chunkSize, bytes.length));
+    let binary = '';
+    for (let i = 0; i < chunk.length; i += 1) binary += String.fromCharCode(chunk[i]);
+    statements.push(env.DB.prepare(`INSERT INTO config_upload_chunks(upload_id, chunk_index, chunk_base64) VALUES (?1, ?2, ?3)`)
+      .bind(uploadId, index, btoa(binary)));
+  }
+  try {
+    // D1 batch atomically stages the chunks in bounded statements.
+    await env.DB.batch(statements);
+  } catch (error) {
+    await env.DB.prepare('DELETE FROM config_upload_chunks WHERE upload_id = ?1').bind(uploadId).run().catch(() => {});
+    await env.DB.prepare(`UPDATE config_uploads SET status = 'failed', error_message = ?1, updated_at = ?2, completed_at = ?2 WHERE upload_id = ?3`)
+      .bind(String(error?.message || error).slice(0, 400), nowIso(), uploadId).run().catch(() => {});
+    throw new Error('ذخیره موقت امن در D1 ناموفق بود. فایل اصلی تغییر نکرد.');
+  }
+
+  // Mark queued before dispatch: GitHub Actions can start immediately after the API accepts the event.
+  await env.DB.prepare(`UPDATE config_uploads SET status = 'queued', updated_at = ?1 WHERE upload_id = ?2`)
+    .bind(nowIso(), uploadId).run();
+  const dispatchUrl = `https://api.github.com/repos/${encodeURIComponent(repoOwner)}/${encodeURIComponent(repoName)}/dispatches`;
+  const dispatchResponse = await fetchWithTimeout(dispatchUrl, {
+    method: 'POST',
+    headers: {
+      accept: 'application/vnd.github+json',
+      authorization: `Bearer ${githubToken}`,
+      'content-type': 'application/json',
+      'X-GitHub-Api-Version': APP.githubApiVersion,
+      'user-agent': `${APP.name}/${APP.version}`,
+    },
+    body: JSON.stringify({ event_type: 'config-upload-queued', client_payload: { upload_id: uploadId } }),
+  }, 25000);
+  if (dispatchResponse.status !== 204) {
+    const detail = (await dispatchResponse.text().catch(() => '')).slice(0, 220) || `GitHub HTTP ${dispatchResponse.status}`;
+    await env.DB.prepare('DELETE FROM config_upload_chunks WHERE upload_id = ?1').bind(uploadId).run();
+    await env.DB.prepare(`UPDATE config_uploads SET status = 'failed', error_message = ?1, updated_at = ?2, completed_at = ?2 WHERE upload_id = ?3`)
+      .bind(detail, nowIso(), uploadId).run();
+    throw new Error(`شروع پردازش GitHub Actions ناموفق بود: ${detail}`);
+  }
+
+  return { uploadId, candidateCount: candidates.length, bytes: bytes.byteLength };
+}
+
+async function handleIncomingConfigUpload(env, message, request, options = {}) {
+  const chatId = message.chat.id;
+  const userId = message.from?.id ?? chatId;
+  if (message.chat.type !== 'private' || !isTelegramAdmin(env, userId)) {
+    await sendHtmlMessage(env, chatId, '⛔ دریافت و جایگزینی کانفیگ فقط برای مدیر ثبت‌شده و در گفت‌وگوی خصوصی مجاز است.', mainKeyboard());
+    return;
+  }
+  try {
+    let upload;
+    if (options.pastedText != null) {
+      upload = { text: String(options.pastedText), fileName: options.fileName || 'pasted-configs.txt' };
+    } else {
+      const document = message.document;
+      if (!document) throw new Error('لطفاً فایل را به‌صورت Document ارسال کن.');
+      const fileName = safeIncomingFileName(document.file_name);
+      if (!/\.(?:txt|conf|sub)$/i.test(fileName)) throw new Error('پسوند مجاز فایل فقط .txt، .conf یا .sub است. فایل را به‌صورت Document ارسال کن.');
+      upload = await fetchTelegramDocument(env, document);
+    }
+    const accepted = await enqueueConfigUpload(env, {
+      chatId, userId, fileName: upload.fileName, text: upload.text,
+      source: options.pastedText != null ? 'telegram_text' : 'telegram_document',
+    });
+    await sendHtmlMessage(env, chatId, `<blockquote>📥 <b>فایل خام دریافت و در صف پردازش قرار گرفت</b>
+🆔 شناسه: <code>${escapeHtml(accepted.uploadId)}</code>
+📄 فایل: <code>${escapeHtml(upload.fileName)}</code>
+🔎 خطوط قابل بررسی: <b>${formatNumber(accepted.candidateCount)}</b>
+📦 حجم: <b>${escapeHtml(formatBytes(accepted.bytes))}</b></blockquote>
+در مرحله بعد، GitHub Actions کانفیگ‌ها را اعتبارسنجی و نام‌گذاری می‌کند؛ نسخه قبلی Mix را آرشیو می‌کند و پس از انتشار، تاریخچه و شمارنده به‌روزرسانی می‌شود. نتیجه نهایی همین‌جا ارسال خواهد شد.`, mainKeyboard());
+  } catch (error) {
+    console.error('config upload rejected:', error?.stack || error);
+    await sendHtmlMessage(env, chatId, `⚠️ <b>آپلود انجام نشد</b>\n${escapeHtml(String(error?.message || error).slice(0, 500))}`, mainKeyboard());
+  }
+}
+
+async function handleInternalConfigUploadQueue(request, env) {
+  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
+  if (!env.DB) return json({ ok: false, error: 'D1 binding is unavailable' }, 503);
+  await cleanupConfigUploadQueue(env);
+  const rows = await env.DB.prepare(`
+    SELECT upload_id, file_name, input_bytes, created_at, status
+    FROM config_uploads
+    WHERE status IN ('queued', 'processing')
+    ORDER BY created_at ASC
+    LIMIT 100
+  `).all();
+  const uploads = (rows.results || []).map(row => ({
+    upload_id: String(row.upload_id),
+    file_name: safeIncomingFileName(row.file_name),
+    input_bytes: Number(row.input_bytes || 0),
+    created_at: row.created_at,
+    status: row.status,
+  }));
+  return json({ ok: true, count: uploads.length, uploads }, 200, { 'cache-control': 'no-store, private' });
+}
+
+async function handleInternalConfigUploadData(request, env) {
+  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
+  const url = new URL(request.url);
+  const uploadId = String(url.searchParams.get('upload_id') || '').trim();
+  if (!/^upload_[a-zA-Z0-9_-]{8,100}$/.test(uploadId)) return textResponse('invalid upload_id', 400);
+  const upload = await env.DB.prepare('SELECT status, input_bytes, input_sha256 FROM config_uploads WHERE upload_id = ?1').bind(uploadId).first();
+  if (!upload) return textResponse('upload not found', 404);
+  if (!['queued', 'processing'].includes(String(upload.status))) return textResponse('upload is not queued', 409);
+  const chunks = await env.DB.prepare('SELECT chunk_base64 FROM config_upload_chunks WHERE upload_id = ?1 ORDER BY chunk_index ASC').bind(uploadId).all();
+  const encoded = (chunks.results || []).map(row => String(row.chunk_base64 || '')).join('');
+  if (!encoded) return textResponse('upload payload not found', 404);
+  let binary;
+  try { binary = atob(encoded); } catch { return textResponse('stored payload is corrupted', 500); }
+  const bytes = Uint8Array.from(binary, character => character.charCodeAt(0));
+  if (bytes.byteLength !== Number(upload.input_bytes || 0) || await sha256Hex(bytes) !== String(upload.input_sha256 || '')) {
+    return textResponse('stored payload integrity check failed', 500);
+  }
+  await env.DB.prepare(`UPDATE config_uploads SET status = 'processing', updated_at = ?1 WHERE upload_id = ?2 AND status = 'queued'`).bind(nowIso(), uploadId).run();
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      'content-type': 'application/octet-stream',
+      'cache-control': 'no-store, private',
+      'x-content-sha256': String(upload.input_sha256),
+    },
+  });
+}
+
+async function handleConfigUploadResult(request, env) {
+  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
+  let body = {};
+  try { body = await request.json(); } catch { return json({ ok: false, error: 'invalid json' }, 400); }
+  const uploadId = String(body.upload_id || '').trim();
+  const status = String(body.status || '').toLowerCase();
+  if (!/^upload_[a-zA-Z0-9_-]{8,100}$/.test(uploadId) || !['success', 'unchanged', 'failed'].includes(status)) {
+    return json({ ok: false, error: 'upload_id or status is invalid' }, 400);
+  }
+  const row = await env.DB.prepare('SELECT * FROM config_uploads WHERE upload_id = ?1').bind(uploadId).first();
+  if (!row) return json({ ok: false, error: 'upload not found' }, 404);
+  const now = nowIso();
+  await env.DB.prepare(`
+    UPDATE config_uploads SET status = ?1, config_count = ?2, duplicate_count = ?3,
+      invalid_count = ?4, version_number = ?5, update_count = ?6, output_sha256 = ?7,
+      archive_path = ?8, github_commit_sha = COALESCE(?9, github_commit_sha),
+      error_message = ?10, updated_at = ?11, completed_at = ?11
+    WHERE upload_id = ?12
+  `).bind(
+    status, Number(body.config_count || 0), Number(body.duplicate_count || 0), Number(body.invalid_count || 0),
+    body.version == null ? null : Number(body.version), body.update_count == null ? null : Number(body.update_count),
+    body.output_sha256 || null, body.archive_path || null, body.commit_sha || null,
+    body.error_message ? String(body.error_message).slice(0, 500) : null, now, uploadId,
+  ).run();
+  await env.DB.prepare('DELETE FROM config_upload_chunks WHERE upload_id = ?1').bind(uploadId).run();
+
+  let message;
+  if (status === 'success') {
+    const archiveLink = body.archive_path
+      ? `\n🗃 <a href="${escapeHtml(`${APP.repoUrl}/blob/${env.REPO_BRANCH || 'main'}/${githubRepoPath(body.archive_path)}`)}">دانلود نسخه قبلی آرشیوشده</a>`
+      : '';
+    message = `<blockquote>✅ <b>کانفیگ‌ها با موفقیت جایگزین شدند</b>
+🏷 نسخه فعال: <b>v${Number(body.version || 0)}</b>
+🔢 شمارنده آپدیت‌ها: <b>${formatNumber(body.update_count || 0)}</b>
+🧩 کانفیگ معتبر: <b>${formatNumber(body.config_count || 0)}</b>
+♻️ تکراری حذف‌شده: <b>${formatNumber(body.duplicate_count || 0)}</b>
+⚠️ نامعتبر کنارگذاشته‌شده: <b>${formatNumber(body.invalid_count || 0)}</b></blockquote>
+🔗 <a href="${escapeHtml(APP.subscriptionUrl)}">دریافت Mix.txt جدید</a>${archiveLink}
+📈 <a href="${escapeHtml(`${APP.repoUrl}/blob/${env.REPO_BRANCH || 'main'}/CONFIG_HISTORY.md`)}">مشاهده تاریخچه کامل</a>`;
+  } else if (status === 'unchanged') {
+    message = `ℹ️ <b>کانفیگ جدیدی شناسایی نشد.</b> مجموعه ارسالی با کانفیگ‌های منطقی نسخه فعال یکسان بود؛ فایل اصلی و شمارنده تغییر نکردند.\n🧩 تعداد: ${formatNumber(body.config_count || 0)}`;
+  } else {
+    message = `❌ <b>پردازش کانفیگ ناموفق بود.</b>\n${escapeHtml(String(body.error_message || 'خطای نامشخص').slice(0, 500))}\nMix.txt قبلی و آرشیو آن دست‌نخورده باقی ماند.`;
+  }
+  try { await sendHtmlMessage(env, row.chat_id, message, mainKeyboard()); }
+  catch (error) { console.error('config upload completion notification failed:', error?.message || error); }
+  return json({ ok: true, uploadId, status, chatNotified: true });
+}
+
 async function replyHelp(env, chatId) {
   const commands = COMMANDS.filter(c => c.command !== 'id').map(c => `/${c.command} — ${c.description}`).join('\n');
   await sendHtmlSections(env, chatId, [
@@ -1982,6 +2317,12 @@ async function handleCommand(env, message, rawCommand, fullText = '', request = 
     case '/history':
     case '/old':
       await sendHistoryList(env, chat.id);
+      return;
+    case '/confighistory':
+      await replyConfigHistory(env, chat.id);
+      return;
+    case '/uploadhelp':
+      await replyUploadHelp(env, chat.id, message.from?.id ?? chat.id);
       return;
     case '/country': {
       const sync = await runSync(env, { broadcast: false });
@@ -2103,6 +2444,8 @@ async function handleCallback(env, callback, request, ctx) {
   if (data === 'latest') return getMixForUser(env, chatId);
   if (data === 'text:latest') return sendLatestText(env, chatId, origin);
   if (data === 'history') return sendHistoryList(env, chatId);
+  if (data === 'config-history') return replyConfigHistory(env, chatId);
+  if (data === 'upload-help') return replyUploadHelp(env, chatId, callback.from?.id ?? chatId);
   if (data.startsWith('histpage|')) return sendHistoryList(env, chatId, Math.max(0, Math.min(100000, Number(data.split('|')[1]) || 0)));
   if (data === 'countrylist:latest' || data === 'protolist:latest') {
     const sync = await runSync(env, { broadcast: false });
@@ -2163,6 +2506,7 @@ function adminPanelKeyboard() {
     inline_keyboard: [
       [{ text: '👥 فهرست کاربران', callback_data: 'adminusers|0' }],
       [{ text: '📊 وضعیت ارسال و اعلان‌ها', callback_data: 'adminstatus' }],
+      [{ text: '📤 آپلود کانفیگ خام', callback_data: 'upload-help' }, { text: '📈 تاریخچه کانفیگ', callback_data: 'config-history' }],
       [{ text: '🔁 ادامه/تلاش دوباره اعلان‌های ناموفق', callback_data: 'adminretry' }],
       [{ text: '🏠 منوی اصلی', callback_data: 'menu' }],
     ],
@@ -2240,6 +2584,14 @@ async function sendAdminStatusMessage(env, chatId) {
     FROM subscribers
   `).first();
   const digest = state?.pending?.digest || state?.lastBroadcast?.digest || null;
+  const uploadStats = await env.DB.prepare(`
+    SELECT COUNT(*) AS total,
+      SUM(CASE WHEN status IN ('received','queued','processing') THEN 1 ELSE 0 END) AS pending,
+      SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS success,
+      SUM(CASE WHEN status = 'unchanged' THEN 1 ELSE 0 END) AS unchanged,
+      SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed
+    FROM config_uploads
+  `).first();
   let deliveries = { sent: 0, retry: 0, failed: 0, blocked: 0, sending: 0 };
   if (digest) {
     const result = await env.DB.prepare(`
@@ -2247,13 +2599,16 @@ async function sendAdminStatusMessage(env, chatId) {
     `).bind(digest).all();
     for (const row of result.results || []) if (Object.hasOwn(deliveries, row.status)) deliveries[row.status] = Number(row.count || 0);
   }
+  const latestUpload = await env.DB.prepare(`SELECT upload_id, status, file_name, updated_at FROM config_uploads ORDER BY created_at DESC LIMIT 1`).first();
   const monitor = state?.monitor || {};
   const error = monitor.lastError ? escapeHtml(String(monitor.lastError).slice(0, 450)) : 'بدون خطای ثبت‌شده';
   const pending = state?.pending ? `در صف: ${escapeHtml(String(state.pending.sourceKey || 'mix'))} · ${escapeHtml(String(state.pending.digest || '').slice(0, 12))}` : 'صف جاری خالی است';
   const body = `<blockquote>📊 <b>گزارش وضعیت ربات</b></blockquote>\n` +
     `<pre>╭─[ 👥 کاربران ]\n│ کل ثبت‌شده‌ها : ${formatNumber(general?.total || 0)}\n│ فعال           : ${formatNumber(general?.active || 0)}\n│ اعلان روشن     : ${formatNumber(general?.notifications || 0)}\n│ اعلان خاموش    : ${formatNumber(general?.muted || 0)}\n╰────────────────────</pre>\n` +
     `<pre>╭─[ 📣 Broadcast فعلی/اخیر ]\n│ تحویل موفق     : ${formatNumber(deliveries.sent)}\n│ تلاش مجدد      : ${formatNumber(deliveries.retry)}\n│ ارسال درحال کار: ${formatNumber(deliveries.sending)}\n│ ناموفق نهایی   : ${formatNumber(deliveries.failed)}\n│ مسدود/غیرفعال  : ${formatNumber(deliveries.blocked)}\n╰────────────────────</pre>\n` +
+    `<pre>╭─[ 📤 پردازش آپلود کانفیگ ]\n│ کل درخواست‌ها  : ${formatNumber(uploadStats?.total || 0)}\n│ در صف/در حال کار: ${formatNumber(uploadStats?.pending || 0)}\n│ موفق           : ${formatNumber(uploadStats?.success || 0)}\n│ بدون تغییر     : ${formatNumber(uploadStats?.unchanged || 0)}\n│ ناموفق         : ${formatNumber(uploadStats?.failed || 0)}\n╰────────────────────</pre>\n` +
     `<pre>╭─[ 🩺 پایش Worker ]\n│ آخرین بررسی    : ${escapeHtml(monitor.lastCheckAt || 'نامشخص')}\n│ نتیجه           : ${monitor.lastCheckOk === true ? 'OK' : monitor.lastCheckOk === false ? 'ERROR' : 'نامشخص'}\n│ Trigger         : ${escapeHtml(monitor.lastTrigger || 'نامشخص')}\n│ وضعیت صف        : ${pending}\n╰────────────────────</pre>\n` +
+    `<pre>╭─[ 📥 آخرین آپلود ]\n│ وضعیت           : ${escapeHtml(latestUpload?.status || 'هنوز آپلودی نیست')}\n│ فایل             : ${escapeHtml(String(latestUpload?.file_name || '—').slice(0, 70))}\n│ شناسه پیگیری    : ${escapeHtml(latestUpload?.upload_id || '—')}\n│ آخرین تغییر     : ${escapeHtml(latestUpload?.updated_at || '—')}\n╰────────────────────</pre>\n` +
     `<blockquote>آخرین خطا:\n<code>${error}</code></blockquote>`;
   return sendHtmlMessage(env, chatId, body, { inline_keyboard: [[{ text: '👥 کاربران', callback_data: 'adminusers|0' }, { text: '🛡️ پنل مدیریت', callback_data: 'adminpanel' }], [{ text: '🔁 تلاش مجدد ارسال‌های ناموفق', callback_data: 'adminretry' }]] });
 }
@@ -2325,6 +2680,14 @@ async function adminStatus(env) {
       (SELECT COALESCE(SUM(estimated_bytes), 0) FROM archived_configs) AS estimated_bytes
   `).first();
   const textJobs = await env.DB.prepare(`SELECT COUNT(*) AS count FROM text_delivery_jobs WHERE status IN ('queued', 'running')`).first();
+  const configUploads = await env.DB.prepare(`
+    SELECT COUNT(*) AS total,
+      SUM(CASE WHEN status IN ('received','queued','processing') THEN 1 ELSE 0 END) AS pending,
+      SUM(CASE WHEN status = 'success' THEN 1 ELSE 0 END) AS success,
+      SUM(CASE WHEN status = 'unchanged' THEN 1 ELSE 0 END) AS unchanged,
+      SUM(CASE WHEN status = 'failed' THEN 1 ELSE 0 END) AS failed
+    FROM config_uploads
+  `).first();
   return {
     ok: true,
     app: APP,
@@ -2335,6 +2698,13 @@ async function adminStatus(env) {
     pendingEligibleUsers: pending,
     archive: { snapshots: Number(archive?.snapshots || 0), configs: Number(archive?.configs || 0), estimatedBytes: Number(archive?.estimated_bytes || 0), maxSnapshots: archiveLimits(env).maxSnapshots, maxConfigRows: archiveLimits(env).maxConfigRows, maxBytes: archiveLimits(env).maxBytes },
     activeTextJobs: Number(textJobs?.count || 0),
+    configUploads: {
+      total: Number(configUploads?.total || 0),
+      pending: Number(configUploads?.pending || 0),
+      success: Number(configUploads?.success || 0),
+      unchanged: Number(configUploads?.unchanged || 0),
+      failed: Number(configUploads?.failed || 0),
+    },
     deliveryHistory: await (async () => {
       const digest = state?.pending?.digest || state?.lastBroadcast?.digest;
       if (!digest) return null;
@@ -2579,8 +2949,17 @@ async function handleWebhook(request, env, ctx) {
       const message = update.message;
       if (!message?.chat) return;
       const text = String(message.text || '').trim();
-      if (!text.startsWith('/')) return;
-      await handleCommand(env, message, text.split(/\s+/)[0], text, request);
+      if (message.document) {
+        await handleIncomingConfigUpload(env, message, request);
+        return;
+      }
+      if (text.startsWith('/')) {
+        await handleCommand(env, message, text.split(/\s+/)[0], text, request);
+        return;
+      }
+      if (message.chat.type === 'private' && isTelegramAdmin(env, message.from?.id ?? message.chat.id) && extractConfigLines(text).length) {
+        await handleIncomingConfigUpload(env, message, request, { pastedText: text, fileName: 'pasted-configs.txt' });
+      }
     } catch (error) {
       console.error('webhook processing error', error?.stack || error);
       const chatId = update.message?.chat?.id || update.callback_query?.message?.chat?.id;
@@ -2600,7 +2979,7 @@ export default {
     if (url.pathname === '/health' && request.method === 'GET') {
       try {
         const state = await getState(env);
-        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
+        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), githubUploadConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
       } catch (error) {
         return json({ ok: false, error: error.message }, 500);
       }
@@ -2624,6 +3003,18 @@ export default {
 
     if (url.pathname === '/internal/process-broadcast' && request.method === 'POST') {
       return handleInternalBroadcast(request, env, ctx);
+    }
+
+    if (url.pathname === '/internal/config-upload-queue' && request.method === 'GET') {
+      return handleInternalConfigUploadQueue(request, env);
+    }
+
+    if (url.pathname === '/internal/config-upload-data' && request.method === 'GET') {
+      return handleInternalConfigUploadData(request, env);
+    }
+
+    if (url.pathname === '/internal/config-upload-result' && request.method === 'POST') {
+      return handleConfigUploadResult(request, env);
     }
 
     if (url.pathname === '/admin/setup' && request.method === 'POST') {

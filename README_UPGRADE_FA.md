@@ -1,113 +1,211 @@
-# V2ray_Sub 5.2 · External Lab & Config Renamer
+# راهنمای ارتقای کامل V2ray_Sub · نسخه 5.3
 
-این نسخه، بخش منابع شخص ثالث را به یک خط پردازش دو‌مرحله‌ای تبدیل می‌کند. فایل خام هرگز جای فایل نهایی را نمی‌گیرد و `Mix.txt`، `Irancell.txt` و `Mci.txt` در این فرایند تغییر نمی‌کنند.
+این بسته، نسخهٔ فعلی سایت، ربات Cloudflare Worker، دیتابیس D1، تاریخچهٔ نسخه‌ها و GitHub Actions را تکمیل می‌کند. هدف این ارتقا حفظ ساختار موجود است، نه بازنویسی سبک یا حذف امکانات قبلی.
 
-## خروجی‌های جدید
+## قابلیت‌های اضافه‌شده
 
-| فایل | نقش |
+| بخش | ارتقا |
 |---|---|
-| `External-raw.txt` | دادهٔ خام جمع‌آوری‌شده از منابع مستقل |
-| `data/external-raw-index.json` | انتساب هش هر URI خام به شناسهٔ منبع |
-| `External.txt` | خروجی نهایی؛ تغییرنام‌یافته، یکتا و قابل اشتراک |
-| `data/external-processed.json` | ایندکس پروتکل، کشور، Host، Port، نام جدید و منبع هر کانفیگ |
-| `data/external-sources-status.json` | سلامت منابع و وضعیت آخرین پردازش |
+| تاریخچهٔ مرکزی | `config-history.json` به‌عنوان مرجع شمارنده، Revision فعال، SHA-256 و آرشیو |
+| آرشیو واقعی | ذخیرهٔ نسخهٔ قبلی `Mix.txt` زیر `archive/configs/` قبل از جایگزینی |
+| دفترچهٔ قابل‌خواندن | تولید خودکار `CONFIG_HISTORY.md` همراه لینک آرشیوها |
+| تشخیص تغییر | تغییر مستقیم `Mix.txt` در GitHub نیز از مسیر تاریخچه عبور می‌کند |
+| آپلود تلگرام | دریافت فایل `.txt`، `.conf`، `.sub` یا Paste کردن URI خام توسط مدیر |
+| امن‌سازی ورودی | محدودیت حجم، UTF-8، بررسی URI، حذف تکراری، Rate limit و دسترسی مدیر |
+| مخزن عمومی | محتوای خام تلگرام در GitHub Commit نمی‌شود؛ صف موقت خصوصی در D1 است |
+| همگام‌سازی | پس از Commit، Worker برای Sync D1 و اعلان مشترکان فراخوانی می‌شود |
+| داشبورد | کارت واکنش‌گرا برای شمارنده، نسخه، تعداد کانفیگ و شش نسخهٔ آرشیو اخیر |
+| README | Badgeهای Workflow و مقادیر Dynamic برای Update Count، Revision و تعداد کانفیگ |
+| Service Worker | داده‌های JSON متغیر با اولویت Network و Cache فقط برای حالت آفلاین |
 
-## منطق تغییر نام
+## معماری تاریخچه و شماره‌گذاری
 
-پردازش‌گر `scripts/process-external-subscriptions.mjs` منطق عملی ConfigRenamerPro را به Node منتقل می‌کند:
+- نسخهٔ پایهٔ موجود در ZIP با `version: 0` و `updateCount: 0` ثبت شده است.
+- اولین تغییر واقعی `Mix.txt`، نسخهٔ پایه را به آرشیو منتقل می‌کند و نسخهٔ جاری `v1` می‌شود؛ شمارنده `1` خواهد شد.
+- هر جایگزینی واقعی بعدی دقیقاً یک Revision و یک واحد به شمارنده اضافه می‌کند.
+- در مسیر آپلود تلگرام، تغییر صرف نام/Fragment یا ارسال دوبارهٔ همان مجموعهٔ منطقی، آپدیت جدید محسوب نمی‌شود. در مقابل، تغییر محتوایی مستقیم `Mix.txt` در Commit GitHub به‌عنوان Revision جدید ثبت می‌شود.
+- فایل آرشیو با نامی شامل شمارهٔ نسخه، زمان تهران و بخشی از SHA-256 ذخیره می‌شود.
+- `CONFIG_HISTORY.md` از `config-history.json` بازتولید می‌شود؛ فایل JSON را مرجع اصلی در نظر بگیر.
 
-- پیشوند `SkyBit-` و شماره‌گذاری از صفر؛
-- قالب نام `SkyBit-0_yyyy-MM-dd_HH-mm`؛
-- منطقهٔ زمانی `Asia/Tehran`؛
-- حفظ پرچم/کشور قابل‌تشخیص از نام قبلی کانفیگ؛
-- استفاده از پرچم `🏴‍☠️` وقتی نام قبلی کشور صریحی ندارد؛
-- تغییر نام VLESS، VMess، Trojan، Shadowsocks، SSR، SOCKS، Hysteria2، TUIC و WireGuard بدون بازنویسی پارامترهای اتصال؛
-- برای VMess مقدار `ps` در JSON داخلی تغییر می‌کند؛ برای سایر URIها فقط Fragment نام‌گذاری می‌شود؛
-- حذف تکراری بر اساس URI پیش از `#fragment`؛
-- نگهداری نام اصلی، نام جدید، پروتکل، Host، Port، کشور و شناسهٔ منبع در فایل JSON.
+**نکته:** عدد اولیه صفر است، نه تعداد دفعاتی که فایل در گذشته و پیش از این سیستم به‌روزرسانی شده بود؛ تاریخچهٔ قدیمی‌تر در Git قابل بازیابی است، اما از ZIP فعلی نمی‌توان شمارندهٔ تاریخی واقعی را با قطعیت محاسبه کرد.
 
-این پردازش به‌صورت آگاهانه GeoIP را از راه دور حدس نمی‌زند. کشور تنها از پرچم یا برچسب روشن نام قبلی استخراج می‌شود؛ موارد مبهم با پرچم دزدان دریایی مشخص می‌شوند. در نتیجه فیلتر کشور دقیقاً بر اساس دادهٔ قابل‌استناد است.
+## مسیر آپلود تلگرام
 
-## ترتیب خودکار GitHub Actions
+در گفت‌وگوی خصوصی ربات `@V2raySubRadarBot` دستور `/uploadhelp` را بزن. فایل متنی خام را به‌صورت Document ارسال کن یا URIها را در یک پیام Paste کن.
 
-۱. `.github/workflows/external-sources-check.yml` طبق زمان‌بندی هر شش ساعت منابع را می‌خواند و `External-raw.txt` و ایندکس خام را می‌سازد.
+نام‌گذاری خروجی مانند فرآیند External Renamer است: شماره‌گذاری از صفر، پیشوند `SkyBit-` و Timestamp با منطقهٔ زمانی `Asia/Tehran`. نام VMess داخل فیلد `ps` بازنویسی می‌شود و برای پروتکل‌های دیگر نام در Fragment قرار می‌گیرد. داده‌های اتصال تغییر نمی‌کنند.
 
-۲. پس از پایان موفق Workflow اول، `.github/workflows/external-renamer.yml` با رویداد `workflow_run` اجرا می‌شود؛ فایل خام را پردازش می‌کند و `External.txt`، ایندکس نهایی و وضعیت را Commit می‌کند.
+پیش‌فرض‌های محافظتی:
 
-۳. Workflow دوم در صورت نیاز از `workflow_dispatch` نیز قابل اجرای دستی است.
+- حداکثر اندازهٔ آپلود: ۲٬۰۰۰٬۰۰۰ بایت (۲ مگابایت)
+- حداکثر ۳ آپلود برای هر مدیر در بازهٔ ۱۰ دقیقه
+- پسوند فایل: `.txt`، `.conf`، `.sub`
+- متن UTF-8؛ فایل ZIP یا محتوای باینری پذیرفته نمی‌شود
+- تنها شناسه‌های `ADMIN_TELEGRAM_IDS` و فقط چت خصوصی مجاز هستند
+- URIهای نامعتبر و تکراری از خروجی حذف می‌شوند
+- اگر هیچ کانفیگ معتبر باقی نماند یا مجموعهٔ ارسالی با Mix فعلی یکسان باشد، فایل فعال و شمارنده تغییر نمی‌کنند
 
-### مجوز مخزن
+### چرا D1 برای صف موقت استفاده شده است؟
 
-در GitHub به مسیر زیر برو:
+مخزن عمومی است. اگر فایل خام ابتدا به GitHub Commit و سپس حذف شود، نسخهٔ اولیه همچنان در تاریخچهٔ Git باقی می‌ماند. برای جلوگیری از افشای ناخواسته، Worker متن را به قطعه‌های Base64 در جدول `config_upload_chunks` تقسیم می‌کند. Action فقط از Endpoint داخلی احراز هویت‌شده محتوا را دریافت می‌کند. بعد از Callback نتیجه، قطعه‌های خام حذف می‌شوند و فقط متادیتای Audit در جدول `config_uploads` باقی می‌ماند.
 
-`Settings → Actions → General → Workflow permissions`
+## پیش‌نیازها و Secrets
 
-گزینهٔ `Read and write permissions` را انتخاب کن. هر دو Workflow با `contents: write` کار می‌کنند.
+### ۱. GitHub Repository Secrets
 
-### Secret اختیاری برای Family-Sub
+در `GitHub → V2ray_Sub → Settings → Secrets and variables → Actions → Repository secrets` این موارد را بررسی/اضافه کن:
 
-منبع `Family-Sub` نیز در خروجی ادغام می‌شود. اگر مخزن `mehrdadmb2/Family-Sub` خصوصی است، یک Fine-grained Personal Access Token تازه با دسترسی فقط `Contents: Read-only` برای همان مخزن ایجاد و در Repository Secrets با نام زیر ذخیره کن:
-
-`EXTERNAL_GITHUB_TOKEN`
-
-بدون این Secret، سایر منابع همچنان پردازش می‌شوند و Family-Sub به شکل `unknown / requires authentication` گزارش خواهد شد. در اجرای نخست از دادهٔ قدیمی، انتساب منبع برای کانفیگ‌های تاریخی قابل بازیابی نیست؛ پس از اولین اجرای تازهٔ collector، انتساب هر URI به همهٔ منابع منتشرکننده‌اش ثبت می‌شود، حتی وقتی Fragment نام کانفیگ در هر منبع متفاوت باشد. هیچ Token را داخل URL، کد یا فایل JSON ذخیره نکن.
-
-## صفحهٔ GitHub Pages
-
-- نوار میانبر از داخل `main` خارج شده و به صورت `position: fixed` نسبت به viewport در پایین صفحه باقی می‌ماند؛ بنابراین به scroll container وابسته نیست.
-- نوار در دسکتاپ و موبایل با عرض کم قابل اسکرول افقی است و حاشیهٔ امن پایین موبایل را رعایت می‌کند.
-- فضای متفرقه تا زمان کلیک روی تب جداگانه مخفی می‌ماند.
-- پس از بازکردن بخش، گزارش سلامت، `external-processed.json` و `External.txt` بارگذاری می‌شوند.
-- فیلترهای پروتکل، کشور، منبع و متن؛ صفحه‌بندی ۱۰۰تایی؛ کپی همهٔ نتایج منطبق؛ دانلود فایل فیلترشده؛ نمایش نام، Host، Port، کشور، پروتکل و منبع هر کانفیگ اضافه شده‌اند.
-
-## دستورات ربات
-
-این دستورات عمداً به `/start`، `/help` یا منوی عمومی BotFather اضافه نشده‌اند تا لینک‌های شخص ثالث در مسیر عادی کاربر نمایش داده نشوند. کاربر فقط با واردکردن مستقیم دستور وارد بخش می‌شود:
-
-| دستور | عملکرد |
+| نام Secret | مقدار |
 |---|---|
-| `/external` | گزارش سلامت منابع و خلاصهٔ خروجی نهایی |
-| `/externalmix` | دریافت همهٔ کانفیگ‌های نهایی در TXT |
-| `/externalprotocol` | انتخاب پروتکل و دریافت تمام کانفیگ‌های آن |
-| `/externalcountry` | انتخاب کشور و دریافت تمام کانفیگ‌های آن |
+| `V2RAY_RADAR_WORKER_URL` | آدرس Worker مستقرشده، با `https://` و بدون اسلش اضافی انتهایی |
+| `V2RAY_RADAR_ACTION_SECRET` | همان مقدار Secret به نام `GITHUB_ACTION_SECRET` در Cloudflare Worker |
+| `ADMIN_KEY` | دقیقاً همان مقدار Secret به نام `ADMIN_KEY` در Cloudflare Worker |
 
-در صفحهٔ انتخاب، دکمه‌های Inline نیز وجود دارد. اعلان‌های عادی ربات همچنان فقط به Mix اصلی مربوط می‌شوند.
+هیچ‌کدام را در فایل‌های ریپو یا README قرار نده.
 
-## استقرار Worker
+### ۲. Cloudflare Worker Secret
 
-از پوشهٔ `telegram-bot`:
+در Worker توکن GitHub را با نام `GITHUB_WRITE_TOKEN` اضافه کن. توکن Fine-grained باید فقط به Repository زیر محدود باشد:
 
-```bash
+`mehrdadmb2/V2ray_Sub`
+
+سطح دسترسی لازم: `Contents: Read and write`. این مجوز برای ارسال `repository_dispatch` است. از Personal Access Token کلاسیک با دسترسی گسترده استفاده نکن، مگر محدودیت حساب/GitHub اجازهٔ Fine-grained ندهد.
+
+در PowerShell، از پوشهٔ `telegram-bot`:
+
+```powershell
+npx wrangler secret put GITHUB_WRITE_TOKEN
+```
+
+مقدار را در Prompt وارد کن. Secretهای قبلی Worker را حذف یا جایگزین نکن.
+
+### ۳. GitHub Actions permission
+
+در مسیر `Settings → Actions → General → Workflow permissions` گزینهٔ زیر را فعال کن:
+
+`Read and write permissions`
+
+این مجوز برای Commit آرشیو و `Mix.txt` توسط Workflow لازم است. محدودیت Branch Protection نیز نباید Push مربوط به `github-actions[bot]` را مسدود کند.
+
+### ۴. فهرست مدیران تلگرام
+
+در Cloudflare Worker متغیر/Secret `ADMIN_TELEGRAM_IDS` باید شناسهٔ عددی مدیران را داشته باشد. ارسال در گروه‌ها یا توسط افراد خارج از این فهرست مجاز نیست. برای یافتن شناسه، در ربات `/id` را بزن.
+
+## مراحل استقرار در Windows PowerShell
+
+### مرحلهٔ ۱ ـ Backup
+
+قبل از تغییر، از پوشهٔ پروژه و D1 موجود Backup بگیر. نام Worker، Binding و شناسهٔ D1 مستقرشده را یادداشت کن.
+
+### مرحلهٔ ۲ ـ جایگزینی فایل‌ها در GitHub
+
+فایل‌های ZIP را با حفظ مسیرهای نسبی روی Repository فعلی اعمال کن. `Mix.txt` و فایل‌های قدیمی `Irancell.txt` و `Mci.txt` را از ZIP جدید دوباره جایگزین نکن؛ فایل‌های کانفیگ فعال و آرشیوی موجود را حفظ کن.
+
+فایل جدید `.github/workflows/config-history.yml` را اضافه کن. Workflowهای موجود به‌روزرسانی‌شده را نیز جایگزین کن.
+
+### مرحلهٔ ۳ ـ اعمال Migration چهارم روی همان D1
+
+در PowerShell:
+
+```powershell
+cd "$HOME\Downloads\V2ray_Sub-main\telegram-bot"
+npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_config_uploads.sql
+```
+
+اگر نام D1 واقعی متفاوت است، نام واقعی همان دیتابیس را استفاده کن. **دیتابیس جدید نساز، Migration اولیه را دوباره اجرا نکن و شناسهٔ D1 را تغییر نده.** Migration شمارهٔ ۰۰۴ افزایشی است و دو جدول صف آپلود و Audit را می‌سازد.
+
+### مرحلهٔ ۴ ـ تنظیم Worker
+
+فایل `telegram-bot/wrangler.toml` داخل ZIP دارای Placeholder برای `database_id` است. آن را کورکورانه روی فایل مستقرشده کپی نکن. در فایل Wrangler فعلی فقط این سه متغیر را در بخش `[vars]` ادغام کن:
+
+```toml
+CONFIG_UPLOAD_MAX_BYTES = "2000000"
+CONFIG_UPLOAD_RATE_LIMIT = "3"
+CONFIG_UPLOAD_RATE_WINDOW_MINUTES = "10"
+```
+
+نام Worker، `database_name`، `database_id`، Bindingها و سایر متغیرهای واقعی را حفظ کن.
+
+### مرحلهٔ ۵ ـ تست و Deploy ربات
+
+از داخل `telegram-bot`:
+
+```powershell
+npm install
 npm run check
 npm test
 npx wrangler deploy
 ```
 
-فایل‌های Worker که باید جایگزین شوند:
+پس از Deploy، Endpoint سلامت را باز کن:
 
-- `telegram-bot/src/index.js`
-- `telegram-bot/package.json`
-
-`telegram-bot/wrangler.toml` را از بستهٔ جایگزینی اعمال نکن؛ شناسهٔ واقعی D1 در فایل فعلی مستقرشده را حفظ کن. فایل نمونهٔ ZIP ممکن است شناسهٔ جایگزین/Placeholder داشته باشد. نام Bindingها و متغیرهای محیطی موجود را نیز حفظ کن. Secretهای قبلی Worker مانند `TELEGRAM_BOT_TOKEN`، `TELEGRAM_WEBHOOK_SECRET`، `GITHUB_ACTION_SECRET` و `ADMIN_KEY` را حذف یا بازنویسی نکن.
-
-## تست محلی
-
-```bash
-node --check scripts/fetch-external-sources.mjs
-node --check scripts/process-external-subscriptions.mjs
-node --test scripts/fetch-external-sources.test.mjs scripts/process-external-subscriptions.test.mjs
+```text
+https://YOUR-WORKER.workers.dev/health
 ```
 
-تست‌ها parser پروتکل‌ها، Base64، حذف تکراری، نگه‌داری پرچم، پرچم ناشناس، تغییر نام VMess و زمان تهران را پوشش می‌دهند.
+در خروجی باید `githubUploadConfigured: true` و `telegramAdminConfigured: true` باشد. این فقط پیکربندی را نشان می‌دهد؛ تست واقعی آپلود را در مراحل بعد انجام بده.
 
-## راه‌اندازی اولیه
+### مرحلهٔ ۶ ـ ثبت دوبارهٔ دستورات تلگرام
 
-۱. فایل‌های بسته را با حفظ مسیرهای نسبی در ریشهٔ ریپو جایگزین کن؛ فایل `telegram-bot/wrangler.toml` را نگه دار و روی آن ننویس.
-۲. Workflow اول را از Actions دستی اجرا کن.
-۳. پس از پایان موفق آن، منتظر شروع خودکار Workflow دوم بمان؛ یا Workflow دوم را دستی اجرا کن.
-۴. در هر دو Workflow بررسی کن که Commit موفق باشد.
-۵. GitHub Pages را با Hard Refresh باز کن و تب «متفرقه» را انتخاب کن.
-۶. در Worker، `npm run check`، `npm test` و `npx wrangler deploy` را اجرا کن.
-۷. در تلگرام ابتدا `/external`، سپس `/externalprotocol` یا `/externalcountry` را امتحان کن.
+برای نمایش دستورهای جدید `/confighistory` و `/uploadhelp`، فهرست دستورات BotFather را از Endpoint مدیریتی موجود Worker دوباره ثبت کن. این Endpoint با `ADMIN_KEY` محافظت می‌شود:
 
-> نکتهٔ فنی: شمار URI معتبر صرفاً بررسی ساختار، مقصد و پورت است. این سیستم اتصال واقعی، TLS handshake، سرعت یا پایداری پروکسی را تست نمی‌کند. برای چنین تستی به Runnerهای اتصال واقعی و محدودیت‌های شبکهٔ جداگانه نیاز است.
+```powershell
+$WorkerUrl = "https://YOUR-WORKER.workers.dev"
+$AdminKey = Read-Host "ADMIN_KEY"
+Invoke-RestMethod -Method Post -Uri "$WorkerUrl/admin/setup" -Headers @{ "x-admin-key" = $AdminKey }
+```
+
+### مرحلهٔ ۷ ـ فعال‌سازی GitHub Actions
+
+پس از اضافه‌کردن Secrets و مجوز Write، از تب `Actions` این Workflow را یک بار با `workflow_dispatch` اجرا کن:
+
+`Config History & Telegram Upload Processor`
+
+اگر Push مستقیم `Mix.txt` انجام شود، همین Workflow باید به‌صورت خودکار آرشیو را ثبت کند. Commit اولیهٔ اضافه‌کردن فایل‌ها به‌تنهایی شمارنده را زیاد نمی‌کند.
+
+### مرحلهٔ ۸ ـ تست با کانفیگ آزمایشی
+
+ابتدا `/confighistory` را بزن و مقدار شمارندهٔ فعلی را ببین. سپس یک فایل کوچک شامل یک URI معتبر و غیرحساس در گفت‌وگوی خصوصی ربات ارسال کن. ربات باید ابتدا پیام «در صف پردازش» و بعد نتیجهٔ نهایی را بفرستد. در صورت موفقیت بررسی کن:
+
+1. `Mix.txt` جدید شامل نام‌های `SkyBit-0_...` باشد.
+2. شمارنده دقیقاً یک واحد افزایش یافته باشد.
+3. Mix قبلی در `archive/configs/` وجود داشته باشد.
+4. `CONFIG_HISTORY.md` و داشبورد نسخهٔ جدید را نمایش دهند.
+5. بخش `/adminstatus` تعداد آپلودها را گزارش کند.
+6. Worker، D1 و اعلان مشترکان Sync شده باشند.
+
+برای تست نامعتبر یا تکراری از کانفیگ‌های واقعی کاربران استفاده نکن؛ از دادهٔ آزمایشی بساز. ورودی تکراری نباید شمارنده را افزایش دهد.
+
+## عیب‌یابی
+
+| علامت | بررسی |
+|---|---|
+| ربات می‌گوید `GITHUB_WRITE_TOKEN` تنظیم نشده | Secret را روی همان Worker و نام دقیق ثبت کن |
+| خطای `403` در دریافت دادهٔ Action | Secret GitHub Actions با نام `ADMIN_KEY` باید با Worker یکسان باشد |
+| `repository_dispatch` شروع نمی‌شود | Token باید روی همین Repository مجوز `Contents: Read and write` داشته باشد و Workflow فعال باشد |
+| آپلود در وضعیت queued/processing می‌ماند | تب Actions، آخرین اجرای Config History، و بخش آپلودهای `/adminstatus` را بررسی کن؛ Workflow را با همان upload_id دوباره اجرا کن |
+| Migration خطای table already exists می‌دهد | از `CREATE TABLE IF NOT EXISTS` استفاده شده؛ نسخهٔ Migration را بررسی کن و دیتابیس را حذف نکن |
+| شمارنده در آپلود تلگرام تغییر نمی‌کند | محتوا ممکن است از نظر منطقی با Mix فعلی یکسان باشد و فقط نام‌ها/Fragments عوض شده باشند؛ در ویرایش مستقیم GitHub، هر تغییر محتوایی Commit‌شده یک Revision محسوب می‌شود |
+| داشبورد مقدار قدیمی نشان می‌دهد | Hard Refresh بزن؛ Service Worker نسخهٔ v6 است و Manifest را Network-first می‌خواند |
+| Git Push رد می‌شود | Branch protection، مجوز Write و هم‌زمانی Workflowهای دیگر را بررسی کن |
+
+## محدودیت‌های فنی
+
+- معتبر بودن URI به معنی موفقیت اتصال، TLS handshake، سرعت یا پایداری سرور نیست؛ این پردازش‌گر فقط قالب و مقصد/پورت را اعتبارسنجی می‌کند.
+- کشور از نام/Fragment قبلی تشخیص داده می‌شود؛ سیستم GeoIP زنده انجام نمی‌دهد.
+- ورودی آپلود فقط متن UTF-8 است؛ آرشیو ZIP، فایل‌های باینری یا فایل‌های فشرده خودکار استخراج نمی‌شوند.
+- صف خام در D1 تا رسیدن Callback نتیجه باقی می‌ماند. اگر اجرای Action متوقف شود، می‌توان همان Workflow را دستی با `upload_id` دوباره اجرا کرد.
+- بسته به سیاست‌های Branch Protection، Push مستقیم Action ممکن است نیازمند اجازهٔ مشخص برای Bot باشد.
+
+## فایل‌ها و نقاط کلیدی
+
+- `config-history.json` — Manifest اصلی نسخه‌ها و شمارنده
+- `CONFIG_HISTORY.md` — گزارش خودکار قابل‌خواندن
+- `archive/configs/` — نسخه‌های قبلی کامل
+- `scripts/config-history.mjs` — API تاریخچه و آرشیو
+- `scripts/sync-config-history.mjs` — تشخیص تغییر دستی Mix
+- `scripts/process-telegram-uploads.mjs` — اعتبارسنجی و نام‌گذاری آپلودهای تلگرام
+- `.github/workflows/config-history.yml` — اتوماسیون مرکزی تاریخچه/آپلود
+- `telegram-bot/database/upgrade_004_config_uploads.sql` — Migration افزایشی D1
+- `telegram-bot/src/index.js` — Worker و وب‌هوک تلگرام
+- `assets/js/config-history.js` و `assets/css/config-history.css` — نمایش زندهٔ تاریخچه
