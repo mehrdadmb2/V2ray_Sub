@@ -1,25 +1,26 @@
 # Configuration History
 
-![Config updates](https://img.shields.io/badge/config%20updates-0-0ea5e9?style=for-the-badge)
-![Current version](https://img.shields.io/badge/current-v0-8b5cf6?style=for-the-badge)
+![Config updates](https://img.shields.io/badge/config%20updates-2-0ea5e9?style=for-the-badge)
+![Current version](https://img.shields.io/badge/current-v2-8b5cf6?style=for-the-badge)
 
 > This file is maintained automatically by GitHub Actions. Every accepted Mix.txt replacement archives the previous active file before publishing the new version.
 
 ## Current version
 
-- **Version:** v0
-- **Config updates:** 0
+- **Version:** v2
+- **Config updates:** 2
 - **Configurations:** 182
-- **SHA-256:** `791508215581d07075e314e2cb138ebb912e1d72592bcd79c2ae64439a437cfb`
-- **Updated:** Baseline / not recorded
-- **Source:** baseline
+- **SHA-256:** `ebd193de884fc4b4704cd502a3f41af7f8b00934a6800bf63c5f35783dd17a04`
+- **Updated:** 2026-12-09T11:24:13.364Z
+- **Source:** telegram-upload
 
 ## Archived versions
 
 | Version | Configs | Archived at (UTC) | SHA-256 | Archive | Source |
 |---:|---:|---|---|---|---|
-| — | — | No previous version archived yet | — | — | — |
+| v1 | 170 | 2026-12-09T11:24:13.364Z | `71bddd7e7a1bdfbc…` | [Download](archive/configs/v000001-2026-12-09_14-54-71bddd7e7a.txt) | manual-github-push |
+| v0 | 182 | 2026-12-09T11:24:00.000Z | `791508215581d070…` | [Download](archive/configs/v000000-2026-12-09_14-54-7915082155.txt) | baseline |
 
 ---
 
-Last generated: 2026-12-08T17:47:56.724Z
+Last generated: 2026-12-09T11:24:13.385Z

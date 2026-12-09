@@ -1,20 +1,53 @@
 {
   "schemaVersion": 1,
-  "updateCount": 0,
-  "totalArchivedVersions": 0,
+  "updateCount": 2,
+  "totalArchivedVersions": 2,
   "timezone": "Asia/Tehran",
   "initializedAt": "2026-12-08T17:47:56.687Z",
-  "lastUpdatedAt": null,
+  "lastUpdatedAt": "2026-12-09T11:24:13.364Z",
   "current": {
-    "version": 0,
+    "version": 2,
     "file": "Mix.txt",
-    "sha256": "791508215581d07075e314e2cb138ebb912e1d72592bcd79c2ae64439a437cfb",
+    "sha256": "ebd193de884fc4b4704cd502a3f41af7f8b00934a6800bf63c5f35783dd17a04",
     "configCount": 182,
     "bytes": 39788,
-    "updatedAt": null,
-    "source": "baseline",
+    "updatedAt": "2026-12-09T11:24:13.364Z",
+    "source": "telegram-upload",
+    "uploadedBy": "Telegram administrator",
     "archivePath": null,
-    "logicalSha256": "5079eedee2611e76271190a27cf411836afe6432202f8ba32b2b5508666831bb"
+    "previousArchivePath": "archive/configs/v000001-2026-12-09_14-54-71bddd7e7a.txt",
+    "uploadId": "upload_1796755725188_dc37c4ff10bb46f0b4df337b454bafea",
+    "inputSha256": "d83b04034c2d64376184b8ef66c0e51716e47393eff53584051f7a951c831037",
+    "logicalSha256": "5079eedee2611e76271190a27cf411836afe6432202f8ba32b2b5508666831bb",
+    "duplicateCount": 0,
+    "invalidCount": 0
   },
-  "archivedVersions": []
+  "archivedVersions": [
+    {
+      "version": 1,
+      "file": "Mix.txt",
+      "sha256": "71bddd7e7a1bdfbc1285ed7c9db4ed3ce286e43632f297267f13b0d37e94c55e",
+      "configCount": 170,
+      "bytes": 35186,
+      "updatedAt": "2026-12-09T11:24:00.000Z",
+      "source": "manual-github-push",
+      "uploadedBy": "GitHub",
+      "archivePath": "archive/configs/v000001-2026-12-09_14-54-71bddd7e7a.txt",
+      "previousArchivePath": "archive/configs/v000000-2026-12-09_14-54-7915082155.txt",
+      "githubCommitSha": "81336b1413b747c859a0b3fb09e78488501f2db3",
+      "archivedAt": "2026-12-09T11:24:13.364Z"
+    },
+    {
+      "version": 0,
+      "file": "Mix.txt",
+      "sha256": "791508215581d07075e314e2cb138ebb912e1d72592bcd79c2ae64439a437cfb",
+      "configCount": 182,
+      "bytes": 39788,
+      "updatedAt": null,
+      "source": "baseline",
+      "archivePath": "archive/configs/v000000-2026-12-09_14-54-7915082155.txt",
+      "logicalSha256": "5079eedee2611e76271190a27cf411836afe6432202f8ba32b2b5508666831bb",
+      "archivedAt": "2026-12-09T11:24:00.000Z"
+    }
+  ]
 }
