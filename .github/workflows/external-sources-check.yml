@@ -2,6 +2,8 @@ name: External Subscriptions · Health & Parser
 
 on:
   workflow_dispatch:
+  repository_dispatch:
+    types: [external-subscription-queued]
   schedule:
     - cron: '17 */6 * * *'
   push:
@@ -45,10 +47,33 @@ jobs:
           node --check assets/js/external-sources.js
           node --check assets/js/theme-controller.js
 
+      - name: Load private Telegram-managed subscription URLs from D1
+        shell: bash
+        env:
+          WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
+          ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+        run: |
+          set -euo pipefail
+          OUTPUT="$RUNNER_TEMP/external-dynamic-sources.json"
+          if [ -z "${WORKER_URL:-}" ] || [ -z "${ADMIN_KEY:-}" ]; then
+            echo 'V2RAY_RADAR_WORKER_URL and ADMIN_KEY are required; refusing to publish an incomplete source inventory.' >&2
+            exit 1
+          fi
+          curl --fail-with-body --silent --show-error \
+            --retry 3 --retry-all-errors --retry-delay 2 \
+            --connect-timeout 10 --max-time 45 \
+            -H "X-Text-Queue-Key: $ADMIN_KEY" \
+            "${WORKER_URL%/}/internal/external-subscriptions" -o "$OUTPUT"
+          jq -e '(.sources | type) == "array"' "$OUTPUT" >/dev/null
+          echo "Telegram-managed sources loaded: $(jq '.sources | length' "$OUTPUT")"
+          echo 'Raw URLs are kept in the runner temporary directory and are never committed.'
+
       - name: Fetch external subscriptions and build isolated report
         env:
           EXTERNAL_GITHUB_TOKEN: ${{ secrets.EXTERNAL_GITHUB_TOKEN }}
           EXTERNAL_FETCH_TIMEOUT_MS: '15000'
+          EXTERNAL_DYNAMIC_SOURCES_PATH: ${{ runner.temp }}/external-dynamic-sources.json
         run: node scripts/fetch-external-sources.mjs
 
       - name: Commit generated external data only
