@@ -1,4 +1,4 @@
-# V2ray Sub Radar v5 — Cloudflare Worker + D1
+# V2ray Sub Radar v5.5 — Cloudflare Worker + D1 + encrypted GitHub backup
 
 This upgrade targets the currently deployed `@V2raySubRadarBot` and the existing D1 database. It does not require Cron and must not create a new D1 database.
 
@@ -74,7 +74,7 @@ After deploying `src/index.js`, refresh Telegram's command list using the existi
 - Read `CHANGELOG_v5_2.md` for the current release details.
 - The External collector and renamer are separate workflows; the renamer follows the collector through `workflow_run`.
 - The final `External.txt` is renamed and de-duplicated; `External-raw.txt` is retained separately for audit/reprocessing.
-- See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA_V5_4.md` for setup, filtering and deployment instructions.
+- See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA_V5_5.md` for the current setup, filtering and deployment instructions.
 - Preserve the deployed `wrangler.toml` and its real D1 ID.
 
 
@@ -103,7 +103,7 @@ npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_c
 4. Merge the three `CONFIG_UPLOAD_*` variables from this sample `wrangler.toml` into the deployed Worker config. Preserve the real D1 `database_id`; this repository ZIP contains a placeholder value.
 5. Deploy and refresh Telegram's command list through the existing authenticated `POST /admin/setup` endpoint.
 
-Full PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA_V5_4.md`.
+Full current PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA_V5_5.md`.
 
 
 ### پایداری صف آپلود در نسخه 5.3
@@ -121,7 +121,7 @@ Workflow مرکزی همهٔ آپلودهای `queued` و `processing` را از
 
 Only an allowlisted Telegram admin in a private chat can add or remove a source. Send `/externaladd`, then send one direct HTTPS URL by itself (or prefix it with a label, such as `My source: https://provider.example/sub`). The Worker probes the response and registers the source only when it finds supported V2Ray URI lines or a Base64-encoded URI feed. HTML pages, private/local hosts, IP-literal hosts, plain websites and unsupported Clash YAML are rejected.
 
-New sources are stored in D1 (`external_subscriptions`) and fetched by the external-source GitHub Actions workflow through the authenticated endpoint `/internal/external-subscriptions`. The URL list is written to a runner temporary file only; it is not added to the public repository. `data/external-sources-status.json` exposes only the origin with a redacted path for Telegram-managed sources. Their parsed configurations go to the separate `External-raw.txt` / `External.txt` pipeline and never modify `Mix.txt`.
+New sources are stored in D1 (`external_subscriptions`). The Worker also encrypts the complete source inventory with AES-256-GCM and commits only the ciphertext to `data/external-telegram-sources.enc.json`. This commit triggers the external collector from the encrypted repository backup. The raw URLs are never written to a public repository file or workflow log. GitHub Actions decrypts the repository backup in the runner's temporary directory first; it contacts `/internal/external-subscriptions` only when the backup is absent/unreadable, a recovery run is requested, or the daily reconciliation schedule runs. A D1 `403` does not interrupt a run when a valid repository backup is available. `data/external-sources-status.json` exposes only the origin with a redacted path for Telegram-managed sources. Their parsed configurations go to the separate `External-raw.txt` / `External.txt` pipeline and never modify `Mix.txt`.
 
 Commands:
 
@@ -131,4 +131,18 @@ Commands:
 
 ### Migration and deployment
 
-Apply `database/upgrade_005_external_subscriptions.sql` to the existing D1 database after the earlier migrations. Keep the current database ID and Worker name. Existing Secrets are retained; the external collector workflow also needs the GitHub repository secrets `V2RAY_RADAR_WORKER_URL` and `ADMIN_KEY`. The Worker needs `GITHUB_WRITE_TOKEN` (or its existing `GITHUB_TOKEN` fallback) with repository dispatch permission. Deploy with Wrangler after syntax/tests pass. See [`../README_UPGRADE_FA_V5_4.md`](../README_UPGRADE_FA_V5_4.md).
+Apply `database/upgrade_005_external_subscriptions.sql` to the existing D1 database after the earlier migrations. Keep the current database ID and Worker name. Existing Secrets are retained; the external collector workflow also needs the GitHub repository secrets `V2RAY_RADAR_WORKER_URL` and `ADMIN_KEY`. The Worker needs `GITHUB_WRITE_TOKEN` (or its existing `GITHUB_TOKEN` fallback) with repository **Contents: Read and write** permission. This is the historical v5.4 migration note; for the current v5.5 deployment, follow [`../README_UPGRADE_FA_V5_5.md`](../README_UPGRADE_FA_V5_5.md).
+
+
+## v5.5 — encrypted source backup, repository-first Actions and automatic releases
+
+- After every Telegram source add or remove, the Worker reads the current D1 inventory, encrypts it using AES-256-GCM and updates `data/external-telegram-sources.enc.json` through the GitHub Contents API. The backup contains ciphertext only; keep the encryption key outside Git.
+- Configure the same `EXTERNAL_SOURCES_BACKUP_KEY` (at least 32 characters) as a Cloudflare Worker secret and a GitHub Actions repository secret. Generate a fresh key with `openssl rand -base64 32` or PowerShell's `RandomNumberGenerator`; do not commit it.
+- The Worker PAT must be fine-grained and restricted to `mehrdadmb2/V2ray_Sub` with `Contents: Read and write`. The token is used for the encrypted backup commit and `repository_dispatch`.
+- The Actions secret `ADMIN_KEY` must exactly match the Cloudflare Worker secret `ADMIN_KEY`; this is the required header for D1 recovery. The Actions workflow first decrypts the repository file and continues from it when the D1 endpoint returns 403.
+- Recovery can be requested from Actions → `External Subscriptions · Health & Parser` → Run workflow → `reconcile_d1 = true`. A daily scheduled reconciliation also attempts D1 after loading the repository backup.
+- `.github/workflows/automatic-release.yml` creates the next semantic patch Release after each push to `main`, with a title containing the Tehran date. Repository Actions must have `Contents: Read and write` permission.
+- GitHub Pages serves the custom `404.html`; other numeric error pages are available as standalone diagnostics, but static GitHub Pages cannot force an upstream HTTP 403/5xx response to render those pages.
+- No new D1 migration is required for v5.5. Preserve the deployed D1 ID, Worker name, bindings and existing secrets.
+
+See [`../README_UPGRADE_FA_V5_5.md`](../README_UPGRADE_FA_V5_5.md) for PowerShell setup and recovery steps.

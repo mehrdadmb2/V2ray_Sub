@@ -14,7 +14,7 @@
 const APP = {
   name: 'V2ray Sub Radar',
   username: '@V2raySubRadarBot',
-  version: '5.4.0',
+  version: '5.5.0',
   siteUrl: 'https://mehrdadmb2.github.io/V2ray_Sub/',
   subscriptionUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt',
   externalStatusUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/data/external-sources-status.json',
@@ -2447,7 +2447,91 @@ function sourceNameFromMessage(messageText, url) {
   return parsed.hostname.slice(0, 64);
 }
 
-async function dispatchExternalSubscriptionCheck(env, sourceId = '') {
+function base64FromBytes(bytes) {
+  let binary = '';
+  for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(offset, offset + 0x8000));
+  }
+  return btoa(binary);
+}
+
+async function encryptExternalSourceBackup(sources, passphrase) {
+  const keyText = String(passphrase || '').trim();
+  if (keyText.length < 32) throw new Error('EXTERNAL_SOURCES_BACKUP_KEY must contain at least 32 characters.');
+  const keyDigest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(keyText));
+  const cryptoKey = await crypto.subtle.importKey('raw', keyDigest, { name: 'AES-GCM' }, false, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const generatedAt = nowIso();
+  const plaintext = new TextEncoder().encode(JSON.stringify({ schemaVersion: 1, generatedAt, sources }));
+  const encrypted = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, cryptoKey, plaintext));
+  return {
+    schemaVersion: 1,
+    algorithm: 'AES-256-GCM',
+    generatedAt,
+    sourceCount: sources.length,
+    iv: base64FromBytes(iv),
+    ciphertext: base64FromBytes(encrypted),
+  };
+}
+
+async function backupExternalSubscriptionsToGithub(env) {
+  const token = String(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN || '');
+  const backupKey = String(env.EXTERNAL_SOURCES_BACKUP_KEY || '');
+  if (!token) throw new Error('GITHUB_WRITE_TOKEN is not configured on the Worker.');
+  if (backupKey.trim().length < 32) throw new Error('EXTERNAL_SOURCES_BACKUP_KEY is missing or shorter than 32 characters.');
+  if (!env.DB) throw new Error('D1 binding is unavailable.');
+
+  const rows = await env.DB.prepare(`
+    SELECT source_id AS id, name, url, provider, category, enabled, created_at AS createdAt
+    FROM external_subscriptions ORDER BY created_at ASC LIMIT 80
+  `).all();
+  const sources = (rows.results || []).map((row) => ({
+    id: String(row.id), name: String(row.name || row.id), url: String(row.url),
+    provider: String(row.provider || 'Telegram'), category: String(row.category || 'telegram'),
+    enabled: Number(row.enabled) === 1, createdAt: row.createdAt || null,
+  }));
+  const envelope = await encryptExternalSourceBackup(sources, backupKey);
+  const owner = String(env.REPO_OWNER || 'mehrdadmb2');
+  const repo = String(env.REPO_NAME || 'V2ray_Sub');
+  const branch = String(env.REPO_BRANCH || 'main');
+  const filePath = 'data/external-telegram-sources.enc.json';
+  const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${filePath}`;
+  const headers = {
+    accept: 'application/vnd.github+json', authorization: `Bearer ${token}`,
+    'content-type': 'application/json', 'X-GitHub-Api-Version': APP.githubApiVersion,
+    'user-agent': `${APP.name}/${APP.version}`,
+  };
+  const encodedContent = base64FromBytes(new TextEncoder().encode(`${JSON.stringify(envelope, null, 2)}\n`));
+
+  for (let attempt = 1; attempt <= 3; attempt += 1) {
+    const current = await fetchWithTimeout(`${endpoint}?ref=${encodeURIComponent(branch)}`, { method: 'GET', headers }, 9000);
+    let sha = '';
+    if (current.status === 200) {
+      const existing = await current.json();
+      sha = String(existing.sha || '');
+    } else if (current.status !== 404) {
+      throw new Error(`GitHub encrypted backup read failed (HTTP ${current.status}).`);
+    }
+
+    const response = await fetchWithTimeout(endpoint, {
+      method: 'PUT', headers,
+      body: JSON.stringify({
+        message: 'chore(external): update encrypted Telegram subscription backup',
+        content: encodedContent,
+        branch,
+        ...(sha ? { sha } : {}),
+      }),
+    }, 12000);
+    if (response.status === 200 || response.status === 201) {
+      return { sourceCount: sources.length, commitSha: (await response.json())?.commit?.sha || null };
+    }
+    if ((response.status === 409 || response.status === 422) && attempt < 3) continue;
+    throw new Error(`GitHub encrypted backup write failed (HTTP ${response.status}). Check GITHUB_WRITE_TOKEN Contents: Read and write permission and the default branch.`);
+  }
+  throw new Error('GitHub encrypted backup could not be updated after three conflict retries.');
+}
+
+async function dispatchExternalSubscriptionCheck(env, sourceId = '', { reconcileD1 = false } = {}) {
   const token = String(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN || '');
   if (!token) throw new Error('GitHub write token is not configured in Worker.');
   const owner = String(env.REPO_OWNER || 'mehrdadmb2');
@@ -2460,7 +2544,7 @@ async function dispatchExternalSubscriptionCheck(env, sourceId = '') {
       'content-type': 'application/json', 'X-GitHub-Api-Version': APP.githubApiVersion,
       'user-agent': `${APP.name}/${APP.version}`,
     },
-    body: JSON.stringify({ event_type: 'external-subscription-queued', client_payload: { source_id: sourceId || null } }),
+    body: JSON.stringify({ event_type: 'external-subscription-queued', client_payload: { source_id: sourceId || null, reconcile_d1: Boolean(reconcileD1) } }),
   }, 8000);
   if (response.status !== 204) {
     const detail = (await response.text().catch(() => '')).slice(0, 180);
@@ -2505,13 +2589,25 @@ async function handleIncomingExternalSubscription(env, message, rawText) {
     const duplicate = await env.DB.prepare('SELECT source_id, name FROM external_subscriptions WHERE url_sha256 = ?1 LIMIT 1').bind(urlHash).first();
     return sendHtmlMessage(env, chatId, `ℹ️ این منبع هم‌زمان توسط درخواست دیگری ثبت شد.\n<b>${escapeHtml(duplicate?.name || name)}</b>\n🆔 <code>${escapeHtml(duplicate?.source_id || '')}</code>`, externalMenuKeyboard());
   }
-  let dispatched = false;
+  let backupSynced = false;
+  let backupError = '';
+  try {
+    const backup = await backupExternalSubscriptionsToGithub(env);
+    backupSynced = true;
+    console.log(`Encrypted external source backup committed (${backup.sourceCount} records).`);
+  } catch (error) {
+    backupError = String(error?.message || error).slice(0, 180);
+    console.warn('Encrypted external source backup failed:', backupError);
+  }
+
   let dispatchError = '';
-  try { dispatched = await dispatchExternalSubscriptionCheck(env, sourceId); }
-  catch (error) { dispatchError = String(error?.message || error).slice(0, 180); }
-  const queueText = dispatched
-    ? '🚀 Workflow جمع‌آوری منابع متفرقه فوراً فراخوانی شد.'
-    : `⏳ لینک در D1 ذخیره شد؛ اجرای فوری GitHub Actions ناموفق بود و در نوبت زمان‌بندی‌شده بررسی می‌شود. ${escapeHtml(dispatchError)}`;
+  if (!backupSynced) {
+    try { await dispatchExternalSubscriptionCheck(env, sourceId, { reconcileD1: true }); }
+    catch (error) { dispatchError = String(error?.message || error).slice(0, 180); }
+  }
+  const queueText = backupSynced
+    ? '🛡 بکاپ رمزگذاری‌شده در GitHub ذخیره شد؛ Push فایل بکاپ، GitHub Actions را به‌صورت خودکار اجرا می‌کند.'
+    : `⚠️ منبع در D1 ذخیره شد، اما بکاپ GitHub انجام نشد؛ Workflow برای بازیابی از D1 فراخوانی شد. ${escapeHtml(backupError)} ${escapeHtml(dispatchError)}`;
   await sendHtmlMessage(env, chatId,
     `<blockquote>✅ <b>Subscription جدید شناسایی و ثبت شد</b>\\n🏷 نام: <b>${escapeHtml(name)}</b>\\n🆔 شناسه: <code>${escapeHtml(sourceId)}</code>\\n🔎 URIهای اولیه شناسایی‌شده: <code>${formatNumber(probe.configCount)}</code>\\n📂 دسته: Telegram / منابع متفرقه\\n${queueText}</blockquote>\\nاین لینک به Mix اصلی اضافه نمی‌شود؛ خروجی آن فقط در External Lab و فایل External.txt قرار می‌گیرد. برای مشاهده وضعیت /external و برای حذف /externalremove <code>${escapeHtml(sourceId)}</code> را استفاده کن.`,
     externalMenuKeyboard());
@@ -2524,18 +2620,34 @@ async function removeExternalSubscription(env, chatId, userId, sourceId) {
   const row = await env.DB.prepare('SELECT name FROM external_subscriptions WHERE source_id = ?1').bind(id).first();
   if (!row) return sendHtmlMessage(env, chatId, 'منبعی با این شناسه پیدا نشد یا قبلاً حذف شده است.', externalMenuKeyboard());
   await env.DB.prepare('DELETE FROM external_subscriptions WHERE source_id = ?1').bind(id).run();
-  let dispatchNotice = 'در بروزرسانی بعدی از فهرست جمع‌آوری حذف خواهد شد.';
-  try { await dispatchExternalSubscriptionCheck(env); dispatchNotice = 'Workflow برای بازسازی فهرست و خروجی فراخوانی شد.'; }
-  catch (error) { console.warn('external source removal dispatch failed:', error?.message || error); }
+  let backupSynced = false;
+  let dispatchNotice = 'در D1 حذف شد؛ همگام‌سازی GitHub در تلاش بازیابی قرار گرفت.';
+  try {
+    const backup = await backupExternalSubscriptionsToGithub(env);
+    backupSynced = true;
+    dispatchNotice = `بکاپ رمزگذاری‌شدهٔ GitHub نیز به‌روز شد (${backup.sourceCount} منبع باقی‌مانده).`;
+  } catch (error) {
+    console.warn('encrypted external source backup failed after removal:', error?.message || error);
+  }
+  if (backupSynced) {
+    dispatchNotice += ' Push فایل بکاپ، Workflow جمع‌آوری را اجرا می‌کند.';
+  } else {
+    try {
+      await dispatchExternalSubscriptionCheck(env, '', { reconcileD1: true });
+      dispatchNotice += ' Workflow بازیابی از D1 فراخوانی شد.';
+    } catch (error) {
+      console.warn('external source removal dispatch failed:', error?.message || error);
+    }
+  }
   return sendHtmlMessage(env, chatId, `🗑 <b>منبع متفرقه حذف شد</b>\\n🏷 ${escapeHtml(row.name)}\\n🆔 <code>${escapeHtml(id)}</code>\\n${escapeHtml(dispatchNotice)}\\n\\nMix اصلی و تاریخچه آن تغییری نکرده‌اند.`, externalMenuKeyboard());
 }
 
 async function handleInternalExternalSubscriptions(request, env) {
-  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
+  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden: Actions ADMIN_KEY must exactly match the Cloudflare Worker ADMIN_KEY.', 403);
   if (!env.DB) return json({ ok: false, error: 'D1 binding is unavailable' }, 503);
   const result = await env.DB.prepare(`
     SELECT source_id AS id, name, url, provider, category, enabled, created_at
-    FROM external_subscriptions WHERE enabled = 1 ORDER BY created_at ASC LIMIT 80
+    FROM external_subscriptions ORDER BY created_at ASC LIMIT 80
   `).all();
   return json({ ok: true, generatedAt: nowIso(), sources: result.results || [] });
 }
@@ -3362,7 +3474,7 @@ export default {
           try { await env.DB.prepare('SELECT source_id FROM external_subscriptions LIMIT 1').first(); externalSubscriptionStoreReady = true; }
           catch { externalSubscriptionStoreReady = false; }
         }
-        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), githubUploadConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), externalSubscriptionStoreReady, externalSubscriptionAutomationConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), telegramGuideCount: Object.keys(TELEGRAM_CLIENT_GUIDES).length, telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
+        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), githubUploadConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), externalSubscriptionStoreReady, externalSubscriptionAutomationConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), externalSubscriptionBackupConfigured: Boolean(env.EXTERNAL_SOURCES_BACKUP_KEY && (env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN)), telegramGuideCount: Object.keys(TELEGRAM_CLIENT_GUIDES).length, telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
       } catch (error) {
         return json({ ok: false, error: error.message }, 500);
       }
