@@ -1,30 +1,16 @@
-# راهنمای سریع استقرار V2ray_Sub v5.4
+# راهنمای سریع استقرار V2ray_Sub v5.5
 
-این راهنمای کوتاه جایگزین مراحل قدیمی v5.3 است. برای نصب کامل، جدول Secretها، Migrationهای D1 و راهنمای خطاها، فایل اصلی [README_UPGRADE_FA_V5_4.md](README_UPGRADE_FA_V5_4.md) را دنبال کن.
+این راهنما نسخهٔ جاری را معرفی می‌کند. برای مراحل کامل، جدول Secretها، راه‌اندازی بکاپ رمزگذاری‌شده، رفع خطای 403 و انتشار خودکار Release، فایل [README_UPGRADE_FA_V5_5.md](README_UPGRADE_FA_V5_5.md) را دنبال کن.
 
-1. از Repository، D1 و تنظیمات Worker فعلی Backup بگیر.
-2. فایل‌های v5.4 را با حفظ مسیرها Merge کن؛ `Mix.txt`، `Irancell.txt`، `Mci.txt` و آرشیوهای عملیاتی را از ZIP بازنویسی نکن.
-3. `telegram-bot/wrangler.toml` نمونه را با Worker فعلی تطبیق بده. نام Worker، D1 binding و `database_id` واقعی را عیناً حفظ کن.
-4. روی دیتابیس D1 فعلی، Migration شماره 005 را اجرا کن (Migrationهای قبلی را دوباره اجرا نکن):
+1. از ریپوی فعلی، D1 و تنظیمات Worker نسخهٔ پشتیبان بگیر.
+2. فایل‌های نسخهٔ جدید را با حفظ مسیرها Merge کن؛ `Mix.txt`، `Irancell.txt`، `Mci.txt` و تاریخچه/آرشیو عملیاتی فعلی را از ZIP بازنویسی نکن.
+3. فایل `telegram-bot/wrangler.toml` داخل ZIP نمونه است؛ `database_id` واقعی و همهٔ تنظیمات مستقرشده را نگه دار.
+4. Migration جدیدی برای v5.5 نیاز نیست؛ جدول `external_subscriptions` مربوط به Migration 005 باید قبلاً وجود داشته باشد.
+5. کلید `EXTERNAL_SOURCES_BACKUP_KEY` را هم به‌عنوان Secret در Worker و هم در GitHub Actions تنظیم کن. از همان مقدار در هر دو سمت استفاده کن.
+6. `ADMIN_KEY` در GitHub Actions باید دقیقاً با Secret هم‌نام در Cloudflare Worker یکسان باشد.
+7. از پوشهٔ `telegram-bot` اجرا کن: `npm run check`، `npm test` و `npx wrangler deploy`.
+8. در Actions، Workflow با نام `External Subscriptions · Health & Parser` را با `reconcile_d1=true` اجرا کن تا منابع D1 فعلی داخل بکاپ رمزگذاری‌شدهٔ ریپو همگام شوند.
+9. در `/health` مقدار `externalSubscriptionBackupConfigured` باید `true` باشد.
+10. از این پس هر افزودن/حذف در ربات، بکاپ GitHub را به‌روزرسانی می‌کند و Workflow انتشار خودکار بعد از Push نسخهٔ Release جدید را می‌سازد.
 
-```powershell
-cd "$HOME\Downloads\V2ray_Sub-main\telegram-bot"
-npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_005_external_subscriptions.sql
-```
-
-5. Secretهای موجود Worker را حفظ کن و در صورت نبودن `GITHUB_WRITE_TOKEN` آن را با Wrangler تنظیم کن.
-6. در GitHub Actions Secrets، `V2RAY_RADAR_WORKER_URL` و همان `ADMIN_KEY` سمت Worker را تنظیم کن.
-7. در تنظیمات Actions، `Read and write permissions` را فعال کن.
-8. از پوشه `telegram-bot` اجرا کن:
-
-```powershell
-npm install
-npm run check
-npm test
-npx wrangler deploy
-```
-
-9. Endpoint مدیریتی `/admin/setup` را یک بار اجرا کن تا Webhook و منوی BotFather به‌روز شود.
-10. در تلگرام `/guide` را برای منوی ۸ کلاینت، `/siteguide` را برای راهنمای سایت و `/externaladd` را برای افزودن لینک Subscription متفرقه (فقط مدیر در چت خصوصی) آزمایش کن.
-
-**مهم:** لینک Subscription متفرقه باید HTTPS و دارای URIهای V2Ray یا Base64 قابل استخراج باشد. این منبع فقط به `External.txt` اضافه می‌شود و Mix اصلی را تغییر نمی‌دهد.
+**نکتهٔ امنیتی:** URLهای Subscription ممکن است خودشان توکن دسترسی باشند. فایل بکاپ رمزگذاری‌شده است؛ هیچ‌وقت لینک کامل خصوصی یا کلید رمزگذاری را در README یا فایل‌های عمومی قرار نده. اگر یک GitHub token واقعی داخل URL اشتراک منتشر شده باشد، آن را فوراً Revoke و جایگزین کن.

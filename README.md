@@ -9,7 +9,7 @@
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-22272e?style=for-the-badge&logo=githubpages)](https://mehrdadmb2.github.io/V2ray_Sub/)
 [![Raw Subscription](https://img.shields.io/badge/Subscription-Mix-blueviolet?style=for-the-badge&logo=github)](https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt)
 [![Config History Action](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml)
-[![Version](https://img.shields.io/badge/version-5.4.0-0ea5e9?style=for-the-badge)](CHANGELOG_v5_4.md)
+[![Version](https://img.shields.io/badge/version-5.5.0-0ea5e9?style=for-the-badge)](CHANGELOG_v5_5.md)
 [![External Sources](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fdata%2Fexternal-sources-status.json&query=%24.totalSources&label=external%20sources&color=06b6d4&style=for-the-badge)](data/external-sources-status.json)
 [![Config Updates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.updateCount&label=config%20updates&color=0ea5e9&style=for-the-badge)](config-history.json)
 [![Active Revision](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.version&label=active%20revision&color=8b5cf6&style=for-the-badge)](CONFIG_HISTORY.md)
@@ -85,18 +85,21 @@ https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt
 
 ---
 
-## ✨ نسخه 5.4 · راهنماهای حرفه‌ای و منابع متفرقه پویا
+## ✨ نسخه 5.5 · بکاپ رمزگذاری‌شده، Release خودکار و تجربه وب ارتقایافته
 
 - بازطراحی گالری تصاویر راهنما با Grid واکنش‌گرا، Lightbox تمام‌صفحه، نسبت تصویر کنترل‌شده و پشتیبانی بهتر از موبایل.
 - راهنمای انتخاب کلاینت از سایت و منوی تلگرام: V2rayNG، v2rayN، Hiddify، NPV Tunnel / NapsternetV، V2Box، Streisand، Clash Verge Rev و FlClash.
-- تصویرهای جدید `Pic/guide-art/` تصویرسازی مفهومی هستند، نه اسکرین‌شات جعلی از رابط برنامه؛ تصاویر واقعی موجود برای V2rayNG و NPV حفظ شده‌اند.
-- با ارسال یک لینک HTTPS Subscription از مدیر در چت خصوصی ربات، لینک بررسی می‌شود و در صورت داشتن URIهای V2Ray معتبر به جدول خصوصی D1 افزوده خواهد شد.
-- Workflow منابع متفرقه منابع ثابت JSON و منابع ثبت‌شده در D1 را با هم جمع‌آوری می‌کند و خروجی جداگانه `External.txt` را می‌سازد. Mix اصلی و تاریخچه آن دست‌نخورده می‌مانند.
+- تصویرهای جدید `Pic/guide-art/` تصویرسازی مفهومی هستند، نه اسکرین‌شات جعلی از رابط برنامه؛ تصاویر واقعی موجود برای V2rayNG و NPV حفظ شده‌اند. لوگوهای رسمی V2rayNG، NPV Tunnel، Hiddify، v2rayN، V2Box و FlClash نیز در کارت‌های کلاینت استفاده می‌شوند.
+- با ارسال یک لینک HTTPS Subscription از مدیر در چت خصوصی ربات، لینک بررسی می‌شود و در صورت داشتن URIهای V2Ray معتبر به جدول D1 افزوده می‌شود.
+- هر تغییر D1 به‌صورت AES-256-GCM رمزگذاری شده و در `data/external-telegram-sources.enc.json` بکاپ می‌شود؛ فایل عمومی فقط ciphertext دارد و URL خام را نمایش نمی‌دهد.
+- GitHub Actions ابتدا بکاپ ریپو را می‌خواند و فقط در حالت Recovery یا همگام‌سازی روزانه سراغ D1 می‌رود. خطای 403 دریافت D1، در صورت وجود بکاپ سالم، مانع پردازش منابع نمی‌شود.
+- منابع ثابت و Telegram-managed در یک خروجی جداگانه `External.txt` تجمیع می‌شوند. Mix اصلی و تاریخچه آن دست‌نخورده می‌مانند.
+- با هر Push به شاخه `main`، Workflow انتشار بعدی را با شماره نسخهٔ Patch و تاریخ تهران ایجاد می‌کند.
 - URL کامل منابع افزوده‌شده از تلگرام به گزارش عمومی منتشر نمی‌شود؛ گزارش فقط دامنه را نشان می‌دهد تا توکن‌های مسیر/Query افشا نشوند.
 
 **قالب‌های ورودی:** Clash Verge Rev به Remote Profile با قالب Clash/Mihomo YAML نیاز دارد. FlClash علاوه بر پروفایل Clash، Subscription URL و ورودی‌هایی مانند Xray JSON / Share Links را هم می‌پذیرد؛ سازگاری Feed Mix را با نسخه نصب‌شده آزمایش کن.
 
-برای جزئیات نصب، Migration 005، Secretهای GitHub و دستورات Wrangler، فایل [README_UPGRADE_FA_V5_4.md](README_UPGRADE_FA_V5_4.md) را بخوان. جدول دقیق‌تر سازگاری در [docs/CLIENTS_COMPATIBILITY_FA.md](docs/CLIENTS_COMPATIBILITY_FA.md) است.
+برای جزئیات نصب نسخهٔ جاری، بکاپ رمزگذاری‌شده، رفع خطای 403، Secretهای GitHub و دستورات Wrangler، فایل [README_UPGRADE_FA_V5_5.md](README_UPGRADE_FA_V5_5.md) را بخوان. جدول دقیق‌تر سازگاری در [docs/CLIENTS_COMPATIBILITY_FA.md](docs/CLIENTS_COMPATIBILITY_FA.md) است.
 
 ---
 
@@ -168,7 +171,7 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 5. نسخهٔ فعال قبلی آرشیو و شمارنده به‌روزرسانی ثبت می‌شود؛ سپس `Mix.txt` جدید Commit و Worker برای همگام‌سازی D1 و اعلان مشترکان فراخوانی می‌شود.
 6. پس از ثبت نتیجه، قطعه‌های موقت D1 حذف می‌شوند و ربات گزارش موفقیت، عدم تغییر یا خطا را به فرستنده می‌دهد.
 
-برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴ (آپلود کانفیگ) و ۰۰۵ (منابع متفرقه تلگرامی)، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA_V5_4.md`](README_UPGRADE_FA_V5_4.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
+برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴ (آپلود کانفیگ) و ۰۰۵ (منابع متفرقه تلگرامی)، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA_V5_5.md`](README_UPGRADE_FA_V5_5.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
 
 ## 🛡 معماری پایداری و اتوماسیون
 
@@ -181,7 +184,7 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 - **Responsive dashboard:** نسخه، شمارنده، تعداد کانفیگ و آرشیو در دسکتاپ و موبایل از Manifest زنده بارگذاری می‌شود.
 - **Cache strategy:** Service Worker برای داده‌های JSON پویا ابتدا شبکه را بررسی می‌کند و فقط در حالت آفلاین از cache استفاده می‌کند.
 
-برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۳](README_UPGRADE_FA_V5_4.md) را ببینید.
+برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۵](README_UPGRADE_FA_V5_5.md) را ببینید.
 
 ---
 

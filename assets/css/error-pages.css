@@ -1,0 +1,26 @@
+:root { color-scheme: dark; font-family: Vazirmatn, Inter, system-ui, sans-serif; }
+* { box-sizing: border-box; }
+body {
+  min-height: 100vh; margin: 0; padding: 24px; display: grid; place-items: center;
+  color: #e5edf8; background: radial-gradient(ellipse at 50% 0%, #123052 0, #0a1426 44%, #050912 100%);
+}
+.error-shell {
+  width: min(720px, 100%); position: relative; overflow: hidden; padding: clamp(24px, 5vw, 48px);
+  border: 1px solid rgba(125, 211, 252, .19); border-radius: 28px;
+  background: rgba(9, 17, 31, .82); backdrop-filter: blur(18px);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, .42), inset 0 1px rgba(255,255,255,.05);
+}
+.error-shell::before { content: ""; position: absolute; width: 340px; height: 340px; border-radius: 50%; top: -230px; left: -150px; background: #0ea5e9; filter: blur(85px); opacity: .22; pointer-events: none; }
+.error-brand { display: inline-flex; align-items: center; gap: 10px; color: #bae6fd; text-decoration: none; font: 700 14px Inter, sans-serif; direction: ltr; }
+.error-brand img { width: 34px; height: 34px; }
+.error-code { margin: 34px 0 2px; font: 800 clamp(74px, 17vw, 132px)/.95 Inter, sans-serif; letter-spacing: -.08em; color: #f8fafc; text-shadow: 0 0 45px rgba(56,189,248,.17); }
+.error-label { display: inline-flex; padding: 7px 12px; margin-top: 15px; border: 1px solid rgba(56,189,248,.2); border-radius: 999px; background: rgba(14,165,233,.09); color: #7dd3fc; font-size: 12px; }
+h1 { margin: 18px 0 8px; font-size: clamp(22px, 4vw, 30px); }
+.error-copy { margin: 0; color: #9caec5; line-height: 2; font-size: 14px; }
+.error-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
+.error-actions a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 13px; text-decoration: none; font-weight: 700; font-size: 13px; transition: transform .2s ease, border-color .2s ease; }
+.error-actions a:hover { transform: translateY(-2px); }
+.error-primary { color: #04111e; background: linear-gradient(135deg, #67e8f9, #60a5fa); }
+.error-secondary { color: #cbd5e1; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.1); }
+.error-foot { margin-top: 32px; padding-top: 17px; border-top: 1px solid rgba(255,255,255,.07); color: #61738d; font-size: 11px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { transition: none !important; } }

@@ -3,11 +3,58 @@
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>V2ray_Sub · مدیریت اشتراک حرفه‌ای</title>
-    <meta name="theme-color" content="#0b1020" />
-    <meta name="description" content="مرکز حرفه‌ای و سادهٔ V2ray_Sub برای کپی Subscription، انتخاب کلاینت، راهنمای مرحله‌به‌مرحله و بررسی کانفیگ‌ها." />
+    <title>V2ray_Sub | مدیریت اشتراک V2Ray و Xray، انتخاب کلاینت و راهنمای نصب</title>
+    <meta name="theme-color" content="#07111f" />
+    <meta name="description" content="V2ray_Sub؛ مرکز مدیریت اشتراک‌های V2Ray و Xray با لینک‌های Mix، ابزار جستجو و فیلتر کانفیگ، راهنمای تصویری، معرفی کلاینت‌های رسمی و گزارش سلامت منابع." />
+    <meta name="keywords" content="V2Ray, Xray, VLESS, VMess, Trojan, Subscription, اشتراک وی تو ری, V2rayNG, v2rayN, Hiddify, V2Box, NPV Tunnel, GitHub Pages" />
+    <meta name="application-name" content="V2ray_Sub" />
+    <meta name="author" content="V2ray_Sub contributors" />
+    <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
+    <meta name="googlebot" content="index,follow,max-image-preview:large" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="canonical" href="https://mehrdadmb2.github.io/V2ray_Sub/" />
+    <link rel="alternate" hreflang="fa-IR" href="https://mehrdadmb2.github.io/V2ray_Sub/" />
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
     <link rel="apple-touch-icon" href="./favicon.svg" />
+    <link rel="manifest" href="./manifest.json" />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="fa_IR" />
+    <meta property="og:site_name" content="V2ray_Sub" />
+    <meta property="og:title" content="V2ray_Sub | مدیریت اشتراک V2Ray و Xray" />
+    <meta property="og:description" content="مدیریت Mix Subscription، جستجو و فیلتر کانفیگ‌ها، راهنمای کلاینت‌ها و گزارش منابع متفرقه." />
+    <meta property="og:url" content="https://mehrdadmb2.github.io/V2ray_Sub/" />
+    <meta property="og:image" content="https://mehrdadmb2.github.io/V2ray_Sub/Pic/guide-art/network-lab.webp" />
+    <meta property="og:image:alt" content="V2ray_Sub network and configuration dashboard" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="V2ray_Sub | V2Ray & Xray Subscription Hub" />
+    <meta name="twitter:description" content="مدیریت اشتراک، انتخاب کلاینت، راهنماهای نصب و ابزارهای بررسی کانفیگ." />
+    <meta name="twitter:image" content="https://mehrdadmb2.github.io/V2ray_Sub/Pic/guide-art/network-lab.webp" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "V2ray_Sub",
+          "url": "https://mehrdadmb2.github.io/V2ray_Sub/",
+          "inLanguage": "fa-IR",
+          "description": "مرکز مدیریت اشتراک‌های V2Ray و Xray، راهنمای کلاینت‌ها و ابزارهای بررسی کانفیگ."
+        },
+        {
+          "@type": "SoftwareApplication",
+          "name": "V2ray_Sub",
+          "applicationCategory": "UtilitiesApplication",
+          "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux",
+          "softwareVersion": "5.5.0",
+          "url": "https://mehrdadmb2.github.io/V2ray_Sub/",
+          "downloadUrl": "https://github.com/mehrdadmb2/V2ray_Sub",
+          "license": "https://opensource.org/license/mit/",
+          "description": "ابزار وب برای دریافت و مدیریت Subscriptionهای V2Ray و Xray، جستجو و فیلتر کانفیگ‌ها و مشاهده راهنمای کلاینت‌ها."
+        }
+      ]
+    }
+    </script>
 
     <!-- Fonts & Icons -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -27,7 +74,7 @@
             platformName: "V2ray_Sub",
             platformType: "web",
             environment: "production",
-            appVersion: "V5.4",
+            appVersion: "V5.5.0",
             requestTimeoutMs: 12000,
             heartbeatMs: 30000,
             queueFlushMs: 60000
@@ -1794,6 +1841,7 @@ body.v5-lock{overflow:hidden}
 #v5ScrollProgress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#38bdf8,#34d399);box-shadow:0 0 16px rgba(56,189,248,.45);transition:width .08s linear}
 </style>
 
+    <link rel="stylesheet" href="./assets/css/network-background.css?v=5.5.0" />
     <link rel="stylesheet" href="./assets/css/external-sources.css" />
     <link rel="stylesheet" href="./assets/css/config-history.css" />
   <link rel="stylesheet" href="./assets/css/guide-experience.css?v=6.0.0">
@@ -1823,6 +1871,7 @@ body.v5-lock{overflow:hidden}
     <div class="orb orb1"></div>
     <div class="orb orb2"></div>
     <div class="orb orb3"></div>
+    <canvas id="networkCanvas" class="network-canvas" aria-hidden="true"></canvas>
 
     <!-- ===== MAIN CONTAINER ===== -->
     <main class="glass-container">
@@ -1832,7 +1881,7 @@ body.v5-lock{overflow:hidden}
             <div class="logo-area">
                 <span class="logo-icon"><i class="fas fa-satellite-dish"></i></span>
                 <span class="logo-text">V2ray_Sub</span>
-                <span class="logo-badge"><i class="fas fa-code-branch"></i> v5.4</span>
+                <span class="logo-badge" id="projectVersionBadge"><i class="fas fa-code-branch"></i> v5.5</span>
             </div>
             <div class="status-chip">
                 <span class="status-dot"></span>
@@ -2146,7 +2195,7 @@ body.v5-lock{overflow:hidden}
           <div class="clients-grid v6-clients-grid">
             <article class="client-card v6-client-card">
               <div class="v6-client-cover"><img src="Pic/guide-art/android-secure.webp" alt="تصویر معرفی کلاینت اندروید" loading="lazy"><span class="v6-client-platform">ANDROID</span></div>
-              <div class="client-icon brand-icon"><i class="fab fa-android"></i></div><div class="client-name">V2rayNG</div><div class="client-platform">📱 Android</div>
+              <div class="client-icon brand-icon"><img src="./assets/brand/v2rayng.webp" alt="لوگوی V2rayNG" loading="lazy" decoding="async"></div><div class="client-name">V2rayNG</div><div class="client-platform">📱 Android</div>
               <div class="client-desc">کلاینت متن‌باز و رایج اندروید برای Xray / V2Ray؛ مناسب دریافت لیست URIهای VLESS، VMess، Trojan و Shadowsocks از Subscription.</div>
               <div class="v6-client-tags"><span class="good">سازگاری مستقیم با Mix</span><span>Auto Update</span><span>Reality</span></div>
               <div class="v6-client-actions"><a href="https://github.com/2dust/v2rayNG/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="v2rayng"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2154,7 +2203,7 @@ body.v5-lock{overflow:hidden}
 
             <article class="client-card v6-client-card">
               <div class="v6-client-cover"><img src="Pic/guide-art/desktop-suite.webp" alt="تصویر معرفی کلاینت دسکتاپ" loading="lazy"><span class="v6-client-platform">WINDOWS · LINUX · MACOS</span></div>
-              <div class="client-icon brand-icon"><i class="fab fa-windows"></i></div><div class="client-name">v2rayN</div><div class="client-platform">💻 Windows · Linux · macOS</div>
+              <div class="client-icon brand-icon"><img src="https://v2ray-n.org/images/v2rayn-logo.png" alt="لوگوی رسمی v2rayN" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="client-name">v2rayN</div><div class="client-platform">💻 Windows · Linux · macOS</div>
               <div class="client-desc">کلاینت دسکتاپ چندسکویی با پشتیبانی از Xray و sing-box؛ مدیریت گروه Subscription، بروزرسانی و بررسی تأخیر سرورها.</div>
               <div class="v6-client-tags"><span class="good">سازگاری مستقیم با Mix</span><span>Subscription Groups</span><span>Advanced</span></div>
               <div class="v6-client-actions"><a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="v2rayn"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2162,7 +2211,7 @@ body.v5-lock{overflow:hidden}
 
             <article class="client-card v6-client-card">
               <div class="v6-client-cover"><img src="Pic/guide-art/cross-platform.webp" alt="تصویر معرفی Hiddify" loading="lazy"><span class="v6-client-platform">ANDROID · IOS · DESKTOP</span></div>
-              <div class="client-icon brand-icon"><i class="fas fa-layer-group"></i></div><div class="client-name">Hiddify</div><div class="client-platform">📱 Android / iOS · 💻 Windows / macOS / Linux</div>
+              <div class="client-icon brand-icon"><img src="https://raw.githubusercontent.com/hiddify/hiddify.com/main/docs/assets/hiddify-app-logo.svg" alt="لوگوی رسمی Hiddify" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="client-name">Hiddify</div><div class="client-platform">📱 Android / iOS · 💻 Windows / macOS / Linux</div>
               <div class="client-desc">گزینه چندسکویی ساده با پشتیبانی از فرمت‌های متداول V2Ray، Base64، Clash و sing-box و بروزرسانی خودکار پروفایل.</div>
               <div class="v6-client-tags"><span class="good">V2Ray / Base64</span><span>Multi-platform</span><span>Auto Update</span></div>
               <div class="v6-client-actions"><a href="https://github.com/hiddify/hiddify-app/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="hiddify"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2170,7 +2219,7 @@ body.v5-lock{overflow:hidden}
 
             <article class="client-card v6-client-card">
               <div class="v6-client-cover"><img src="Pic/guide-art/apple-devices.webp" alt="تصویر معرفی NPV Tunnel" loading="lazy"><span class="v6-client-platform">IOS · IPADOS</span></div>
-              <div class="client-icon brand-icon"><i class="fab fa-apple"></i></div><div class="client-name">NPV Tunnel</div><div class="client-platform">🍎 iPhone · iPad</div>
+              <div class="client-icon brand-icon"><img src="./assets/brand/npv-tunnel.webp" alt="لوگوی NPV Tunnel" loading="lazy" decoding="async"></div><div class="client-name">NPV Tunnel</div><div class="client-platform">🍎 iPhone · iPad</div>
               <div class="client-desc">کلاینت iOS برای مدیریت Subscription و کانفیگ‌های VLESS، VMess، Trojan، WireGuard و موارد دیگر. نسخه اندروید با نام NapsternetV عرضه می‌شود.</div>
               <div class="v6-client-tags"><span class="good">Subscription</span><span>Ping / Refresh</span><span>iOS</span></div>
               <div class="v6-client-actions"><a href="https://apps.apple.com/us/app/npv-tunnel/id1629465476" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-app-store"></i> App Store</a><a href="https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-google-play"></i> NapsternetV</a><button type="button" class="client-btn client-guide-btn" data-guide="npv"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2178,7 +2227,7 @@ body.v5-lock{overflow:hidden}
 
             <article class="client-card v6-client-card">
               <div class="v6-client-cover"><img src="Pic/guide-art/profile-import.webp" alt="تصویر معرفی V2Box" loading="lazy"><span class="v6-client-platform">ANDROID · APPLE DEVICES</span></div>
-              <div class="client-icon brand-icon"><i class="fas fa-cubes"></i></div><div class="client-name">V2Box</div><div class="client-platform">📱 Android · 🍎 iPhone · iPad · macOS</div>
+              <div class="client-icon brand-icon"><img src="https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/4d/4f/3a/4d4f3a69-36ea-b0c9-497f-bc85fcf44b8b/V2BoxIcon-0-0-1x_U007epad-0-1-P3-85-220.png/1920x1080ia-80.png" alt="آیکون رسمی V2Box" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="client-name">V2Box</div><div class="client-platform">📱 Android · 🍎 iPhone · iPad · macOS</div>
               <div class="client-desc">کلاینت چندسکویی با پشتیبانی از لینک Subscription و JSON V2Ray، به‌همراه VLESS، VMess، Trojan، Reality و Hysteria2.</div>
               <div class="v6-client-tags"><span>Profiles</span><span>JSON Subscription</span><span>Reality</span></div>
               <div class="v6-client-actions"><a href="https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-app-store"></i> App Store</a><button type="button" class="client-btn client-guide-btn" data-guide="v2box"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2202,7 +2251,7 @@ body.v5-lock{overflow:hidden}
 
             <article class="client-card v6-client-card v6-format-limited">
               <div class="v6-client-cover"><img src="Pic/guide-art/profile-import.webp" alt="تصویر معرفی FlClash" loading="lazy"><span class="v6-client-platform">ANDROID · WINDOWS · MACOS · LINUX</span></div>
-              <div class="client-icon brand-icon"><i class="fas fa-shuffle"></i></div><div class="client-name">FlClash</div><div class="client-platform">📱 Android · 💻 Windows / macOS / Linux</div>
+              <div class="client-icon brand-icon"><img src="https://raw.githubusercontent.com/concord-net/FlClash/main/assets/images/icon.png" alt="لوگوی FlClash" loading="lazy" decoding="async" referrerpolicy="no-referrer"></div><div class="client-name">FlClash</div><div class="client-platform">📱 Android · 💻 Windows / macOS / Linux</div>
               <div class="client-desc">کلاینت چندسکویی مبتنی بر Clash/Mihomo که واردکردن پروفایل از لینک و Schemeهای اختصاصی را پشتیبانی می‌کند.</div>
               <div class="v6-client-tags"><span class="good">Subscription URL</span><span>Xray JSON / Share Links</span><span>Clash Profile</span></div>
               <div class="v6-client-actions"><a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="flclash"><i class="fas fa-book-open"></i> راهنما</button></div>
@@ -2511,7 +2560,7 @@ body.v5-lock{overflow:hidden}
         <div class="external-brandline">
           <span class="external-mark"><i class="fas fa-satellite-dish"></i></span>
           <span class="external-eyebrow">SEPARATE WORKSPACE · OPT-IN SOURCES</span>
-          <span class="external-version">V5.4 / LAB</span>
+          <span class="external-version">V5.5 / LAB</span>
         </div>
         <div class="external-title-row">
           <div>
@@ -3866,6 +3915,8 @@ body.v5-lock{overflow:hidden}
   setInterval(()=>{if(!document.hidden)load()},60000);
 })();
 </script>
+  <script src="./assets/js/network-background.js?v=5.5.0" defer></script>
+  <script src="./assets/js/release-version.js?v=5.5.0" defer></script>
   <script src="./assets/js/theme-controller.js" defer></script>
   <script src="./assets/js/external-sources.js" defer></script>
   <script src="./assets/js/config-history.js" defer></script>

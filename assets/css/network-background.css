@@ -1,0 +1,29 @@
+/* Lightweight atmospheric network background; no pointer tracking or external runtime. */
+.network-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: .52;
+  contain: strict;
+}
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 12%, rgba(14, 165, 233, .075), transparent 48%),
+    linear-gradient(180deg, rgba(3, 8, 18, .12), rgba(3, 8, 18, .32));
+}
+.glass-container { z-index: 1; }
+@media (max-width: 700px) {
+  .network-canvas { opacity: .33; }
+  .orb { filter: blur(88px) !important; opacity: .12 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-canvas { opacity: .18; }
+}

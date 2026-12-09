@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+Disallow: /data/external-telegram-sources.enc.json
+Sitemap: https://mehrdadmb2.github.io/V2ray_Sub/sitemap.xml

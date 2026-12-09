@@ -1,8 +1,10 @@
-const CACHE = 'v2ray-sub-pro-v7';
+const CACHE = 'v2ray-sub-pro-v8';
 const CORE = [
   './', './index.html', './manifest.json', './sw.js',
   './assets/css/app.css', './assets/css/external-sources.css', './assets/css/config-history.css', './assets/css/guide-experience.css',
-  './assets/js/app.js', './assets/js/theme-controller.js', './assets/js/external-sources.js', './assets/js/config-history.js', './assets/js/guide-experience.js',
+  './assets/js/app.js', './assets/js/theme-controller.js', './assets/js/external-sources.js', './assets/js/config-history.js', './assets/js/guide-experience.js', './assets/js/network-background.js', './assets/js/release-version.js',
+  './assets/css/network-background.css', './assets/css/error-pages.css', './assets/js/error-page.js', './offline.html',
+  './assets/brand/v2rayng.webp', './assets/brand/npv-tunnel.webp',
   './Pic/guide-art/android-secure.webp', './Pic/guide-art/desktop-suite.webp', './Pic/guide-art/apple-devices.webp',
   './Pic/guide-art/cross-platform.webp', './Pic/guide-art/network-lab.webp', './Pic/guide-art/profile-import.webp',
 ];
@@ -24,5 +26,5 @@ self.addEventListener('fetch', event => {
   event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request).then(response => {
     if (response.ok) caches.open(CACHE).then(cache => cache.put(event.request, response.clone()));
     return response;
-  }).catch(() => cached || caches.match('./index.html'))));
+  }).catch(async () => cached || (event.request.mode === 'navigate' ? (await caches.match('./offline.html')) || caches.match('./index.html') : caches.match('./index.html')))));
 });
