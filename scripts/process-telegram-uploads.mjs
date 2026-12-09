@@ -43,7 +43,7 @@ export function logicalConfigDigest(text) {
 }
 
 
-async function processOne(fileName, currentText, results, root = ROOT, inbox = INBOX) {
+async function processOne(fileName, currentText, results, root = ROOT, inbox = INBOX, { uploadMeta = {}, mixLastModifiedAt = '' } = {}) {
   const uploadId = fileName.replace(/\.txt$/i, '');
   const fullPath = path.join(inbox, fileName);
   try {
@@ -62,6 +62,32 @@ async function processOne(fileName, currentText, results, root = ROOT, inbox = I
         output_sha256: alreadyPublished.sha256, version: Number(alreadyPublished.version || 0),
         update_count: Number(history.updateCount || 0), archive_path: alreadyPublished.previousArchivePath || null,
         message: 'This Telegram upload was already committed by a previous Action attempt; recovered its existing revision without incrementing the counter again.',
+      });
+      return currentText;
+    }
+
+    // A delayed repository_dispatch or a scheduled queue sweep must never roll back a
+    // newer Mix.txt that was pushed after this upload entered D1. Reject that stale
+    // payload before it can replace the active feed.
+    const uploadedAt = Date.parse(String(uploadMeta.created_at || ''));
+    const activeMixAt = Date.parse(String(mixLastModifiedAt || ''));
+    if (Number.isFinite(activeMixAt) && !Number.isFinite(uploadedAt)) {
+      await fs.rm(fullPath, { force: true });
+      results.push({
+        upload_id: uploadId,
+        status: 'failed',
+        superseded: true,
+        error_message: 'زمان ثبت این آپلود از صف Worker دریافت نشد؛ برای جلوگیری از بازنویسی احتمالی Mix.txt جدید، آپلود بدون timestamp رد شد.',
+      });
+      return currentText;
+    }
+    if (Number.isFinite(uploadedAt) && Number.isFinite(activeMixAt) && uploadedAt <= activeMixAt) {
+      await fs.rm(fullPath, { force: true });
+      results.push({
+        upload_id: uploadId,
+        status: 'failed',
+        superseded: true,
+        error_message: `این آپلود در ${String(uploadMeta.created_at)} ثبت شده و از آخرین تغییر Mix.txt در ${String(mixLastModifiedAt)} قدیمی‌تر است؛ برای جلوگیری از بازنویسی نسخه جدید، نادیده گرفته شد.`,
       });
       return currentText;
     }
@@ -120,14 +146,35 @@ async function processOne(fileName, currentText, results, root = ROOT, inbox = I
   }
 }
 
-export async function processPendingTelegramUploads({ root = ROOT, inbox = path.join(root, 'incoming', 'config-uploads'), resultFile = RESULT_FILE } = {}) {
+export async function processPendingTelegramUploads({
+  root = ROOT,
+  inbox = path.join(root, 'incoming', 'config-uploads'),
+  resultFile = RESULT_FILE,
+  metadataPath = process.env.CONFIG_UPLOAD_METADATA_PATH || '',
+  mixLastModifiedAt = process.env.MIX_LAST_MODIFIED_AT || '',
+  uploadMetadata = null,
+} = {}) {
   await fs.mkdir(inbox, { recursive: true });
   const uploads = (await fs.readdir(inbox)).filter(name => /^[a-zA-Z0-9_-]{8,100}\.txt$/i.test(name)).sort();
   let currentText = normalizeConfigText(await fs.readFile(path.join(root, 'Mix.txt'), 'utf8'));
   const initialDigest = logicalConfigDigest(currentText);
   const results = [];
+  let metadata = uploadMetadata;
+  if (!metadata && metadataPath) {
+    try { metadata = JSON.parse(await fs.readFile(metadataPath, 'utf8')); }
+    catch (error) {
+      if (error?.code !== 'ENOENT') throw new Error(`Could not read Telegram upload metadata: ${error.message}`);
+    }
+  }
+  const byId = new Map((Array.isArray(metadata?.uploads) ? metadata.uploads : []).map(item => [String(item.upload_id || ''), item]));
 
-  for (const fileName of uploads) currentText = await processOne(fileName, currentText, results, root, inbox);
+  for (const fileName of uploads) {
+    const uploadId = fileName.replace(/\.txt$/i, '');
+    currentText = await processOne(fileName, currentText, results, root, inbox, {
+      uploadMeta: byId.get(uploadId) || {},
+      mixLastModifiedAt,
+    });
+  }
 
   if (currentText && logicalConfigDigest(currentText) !== initialDigest) {
     await fs.writeFile(path.join(root, 'Mix.txt'), currentText, 'utf8');

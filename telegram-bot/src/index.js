@@ -14,7 +14,7 @@
 const APP = {
   name: 'V2ray Sub Radar',
   username: '@V2raySubRadarBot',
-  version: '5.5.0',
+  version: '5.6.0',
   siteUrl: 'https://mehrdadmb2.github.io/V2ray_Sub/',
   subscriptionUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt',
   externalStatusUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/data/external-sources-status.json',
@@ -2655,14 +2655,26 @@ async function handleInternalExternalSubscriptions(request, env) {
 async function handleInternalConfigUploadQueue(request, env) {
   if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
   if (!env.DB) return json({ ok: false, error: 'D1 binding is unavailable' }, 503);
+  const url = new URL(request.url);
+  const requestedUploadId = String(url.searchParams.get('upload_id') || '').trim();
+  if (requestedUploadId && !/^upload_[a-zA-Z0-9_-]{8,100}$/.test(requestedUploadId)) {
+    return json({ ok: false, error: 'invalid upload_id' }, 400);
+  }
   await cleanupConfigUploadQueue(env);
-  const rows = await env.DB.prepare(`
-    SELECT upload_id, file_name, input_bytes, created_at, status
-    FROM config_uploads
-    WHERE status IN ('queued', 'processing')
-    ORDER BY created_at ASC
-    LIMIT 100
-  `).all();
+  const rows = requestedUploadId
+    ? await env.DB.prepare(`
+        SELECT upload_id, file_name, input_bytes, created_at, status
+        FROM config_uploads
+        WHERE upload_id = ?1 AND status IN ('queued', 'processing')
+        ORDER BY created_at ASC LIMIT 1
+      `).bind(requestedUploadId).all()
+    : await env.DB.prepare(`
+        SELECT upload_id, file_name, input_bytes, created_at, status
+        FROM config_uploads
+        WHERE status IN ('queued', 'processing')
+        ORDER BY created_at ASC
+        LIMIT 100
+      `).all();
   const uploads = (rows.results || []).map(row => ({
     upload_id: String(row.upload_id),
     file_name: safeIncomingFileName(row.file_name),
@@ -2670,7 +2682,7 @@ async function handleInternalConfigUploadQueue(request, env) {
     created_at: row.created_at,
     status: row.status,
   }));
-  return json({ ok: true, count: uploads.length, uploads }, 200, { 'cache-control': 'no-store, private' });
+  return json({ ok: true, count: uploads.length, uploads, requestedUploadId: requestedUploadId || null }, 200, { 'cache-control': 'no-store, private' });
 }
 
 async function handleInternalConfigUploadData(request, env) {

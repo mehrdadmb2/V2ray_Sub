@@ -163,6 +163,66 @@ test('duplicate Telegram upload does not change active Mix or consume counter', 
   }
 });
 
+test('stale queued Telegram upload cannot replace a newer manual Mix revision', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'v2sr-upload-superseded-'));
+  try {
+    const active = 'vless://manual@manual.example.com:443?security=tls#Newer-manual-version\n';
+    const stale = 'vless://queued@queued.example.net:443?security=tls#Old-queued-version\n';
+    await fs.writeFile(path.join(root, 'Mix.txt'), active);
+    await fs.writeFile(path.join(root, 'config-history.json'), `${JSON.stringify(createInitialHistory(active))}\n`);
+    const inbox = path.join(root, 'incoming', 'config-uploads');
+    await fs.mkdir(inbox, { recursive: true });
+    const uploadId = 'upload_12345678_stale';
+    await fs.writeFile(path.join(inbox, `${uploadId}.txt`), stale);
+    const result = await processPendingTelegramUploads({
+      root,
+      inbox,
+      resultFile: path.join(root, 'results.json'),
+      mixLastModifiedAt: '2026-12-09T11:24:00.000Z',
+      uploadMetadata: { uploads: [{ upload_id: uploadId, created_at: '2026-12-08T18:48:45.188Z' }] },
+    });
+    assert.equal(result.failed, 1);
+    assert.equal(result.results[0].superseded, true);
+    assert.equal(await fs.readFile(path.join(root, 'Mix.txt'), 'utf8'), active);
+    const history = await loadConfigHistory(root, active);
+    assert.equal(history.updateCount, 0);
+    assert.equal(history.archivedVersions.length, 0);
+    assert.deepEqual(await fs.readdir(inbox), []);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
+test('queued Telegram upload without a trusted timestamp fails closed', async () => {
+  const root = await fs.mkdtemp(path.join(os.tmpdir(), 'v2sr-upload-no-timestamp-'));
+  try {
+    const active = 'vless://manual@manual.example.com:443?security=tls#Newer-manual-version\n';
+    const queued = 'vless://queued@queued.example.net:443?security=tls#Unverified-queue-item\n';
+    await fs.writeFile(path.join(root, 'Mix.txt'), active);
+    await fs.writeFile(path.join(root, 'config-history.json'), `${JSON.stringify(createInitialHistory(active))}\n`);
+    const inbox = path.join(root, 'incoming', 'config-uploads');
+    await fs.mkdir(inbox, { recursive: true });
+    const uploadId = 'upload_12345678_no_timestamp';
+    await fs.writeFile(path.join(inbox, `${uploadId}.txt`), queued);
+    const result = await processPendingTelegramUploads({
+      root,
+      inbox,
+      resultFile: path.join(root, 'results.json'),
+      mixLastModifiedAt: '2026-12-09T11:24:00.000Z',
+      uploadMetadata: { uploads: [{ upload_id: uploadId }] },
+    });
+    assert.equal(result.failed, 1);
+    assert.equal(result.results[0].superseded, true);
+    assert.match(result.results[0].error_message, /timestamp/i);
+    assert.equal(await fs.readFile(path.join(root, 'Mix.txt'), 'utf8'), active);
+    const history = await loadConfigHistory(root, active);
+    assert.equal(history.updateCount, 0);
+    assert.deepEqual(await fs.readdir(inbox), []);
+  } finally {
+    await fs.rm(root, { recursive: true, force: true });
+  }
+});
+
 test('invalid Telegram upload preserves the last known-good Mix', async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), 'v2sr-upload-invalid-'));
   try {

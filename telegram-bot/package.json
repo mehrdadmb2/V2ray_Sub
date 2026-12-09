@@ -1,10 +1,10 @@
 {
   "name": "v2ray-sub-radar-bot",
   "private": true,
-  "version": "5.5.0",
-  "description": "Telegram bot + Cloudflare Workers + D1 archive + private upload queue + GitHub Actions config history",
+  "version": "5.6.0",
+  "description": "Telegram bot + Cloudflare Workers + D1 + encrypted GitHub backup + stale-upload protection + resilient Actions",
   "scripts": {
-    "check": "node --check src/index.js && node --check ../assets/js/external-sources.js && node --check ../assets/js/theme-controller.js && node --check ../assets/js/config-history.js && node --check ../scripts/fetch-external-sources.mjs && node --check ../scripts/external-subscriptions-backup.mjs && node --check ../scripts/process-external-subscriptions.mjs && node --check ../scripts/config-history.mjs && node --check ../scripts/sync-config-history.mjs && node --check ../scripts/process-telegram-uploads.mjs",
+    "check": "node --check src/index.js && node --check ../assets/js/external-sources.js && node --check ../assets/js/theme-controller.js && node --check ../assets/js/config-history.js && node --check ../scripts/fetch-external-sources.mjs && node --check ../scripts/external-subscriptions-backup.mjs && node --check ../scripts/process-external-subscriptions.mjs && node --check ../scripts/config-history.mjs && node --check ../scripts/sync-config-history.mjs && node --check ../scripts/process-telegram-uploads.mjs && node --check ../scripts/validate-project.mjs",
     "deploy": "wrangler deploy",
     "dev": "wrangler dev",
     "test": "node --test ../scripts/config-history.test.mjs ../scripts/fetch-external-sources.test.mjs ../scripts/external-subscriptions-backup.test.mjs ../scripts/process-external-subscriptions.test.mjs"

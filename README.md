@@ -9,7 +9,7 @@
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-22272e?style=for-the-badge&logo=githubpages)](https://mehrdadmb2.github.io/V2ray_Sub/)
 [![Raw Subscription](https://img.shields.io/badge/Subscription-Mix-blueviolet?style=for-the-badge&logo=github)](https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt)
 [![Config History Action](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml)
-[![Version](https://img.shields.io/badge/version-5.5.0-0ea5e9?style=for-the-badge)](CHANGELOG_v5_5.md)
+[![Version](https://img.shields.io/badge/version-5.6.0-0ea5e9?style=for-the-badge)](https://github.com/mehrdadmb2/V2ray_Sub/releases/latest)
 [![External Sources](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fdata%2Fexternal-sources-status.json&query=%24.totalSources&label=external%20sources&color=06b6d4&style=for-the-badge)](data/external-sources-status.json)
 [![Config Updates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.updateCount&label=config%20updates&color=0ea5e9&style=for-the-badge)](config-history.json)
 [![Active Revision](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.version&label=active%20revision&color=8b5cf6&style=for-the-badge)](CONFIG_HISTORY.md)
@@ -85,7 +85,7 @@ https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt
 
 ---
 
-## ✨ نسخه 5.5 · بکاپ رمزگذاری‌شده، Release خودکار و تجربه وب ارتقایافته
+## ✨ نسخه 5.6 · رفع بازگشت آپلود قدیمی، پایدارسازی Actions و پس‌زمینهٔ سینمایی
 
 - بازطراحی گالری تصاویر راهنما با Grid واکنش‌گرا، Lightbox تمام‌صفحه، نسبت تصویر کنترل‌شده و پشتیبانی بهتر از موبایل.
 - راهنمای انتخاب کلاینت از سایت و منوی تلگرام: V2rayNG، v2rayN، Hiddify، NPV Tunnel / NapsternetV، V2Box، Streisand، Clash Verge Rev و FlClash.
@@ -94,12 +94,16 @@ https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt
 - هر تغییر D1 به‌صورت AES-256-GCM رمزگذاری شده و در `data/external-telegram-sources.enc.json` بکاپ می‌شود؛ فایل عمومی فقط ciphertext دارد و URL خام را نمایش نمی‌دهد.
 - GitHub Actions ابتدا بکاپ ریپو را می‌خواند و فقط در حالت Recovery یا همگام‌سازی روزانه سراغ D1 می‌رود. خطای 403 دریافت D1، در صورت وجود بکاپ سالم، مانع پردازش منابع نمی‌شود.
 - منابع ثابت و Telegram-managed در یک خروجی جداگانه `External.txt` تجمیع می‌شوند. Mix اصلی و تاریخچه آن دست‌نخورده می‌مانند.
-- با هر Push به شاخه `main`، Workflow انتشار بعدی را با شماره نسخهٔ Patch و تاریخ تهران ایجاد می‌کند.
+- پس از موفقیت `Project Quality Gate` برای هر Push به شاخه `main`، Workflow انتشار نسخهٔ Patch بعدی را با تاریخ تهران ایجاد می‌کند؛ Commitهای تولیدشده توسط Actionها نیز پس از اعتبارسنجی داخلی، Release را صریحاً فراخوانی می‌کنند.
 - URL کامل منابع افزوده‌شده از تلگرام به گزارش عمومی منتشر نمی‌شود؛ گزارش فقط دامنه را نشان می‌دهد تا توکن‌های مسیر/Query افشا نشوند.
+- آپلودهای تلگرامی قدیمی که پیش از آخرین Commit دستی `Mix.txt` ثبت شده‌اند، با مقایسهٔ زمان ثبت صف رد می‌شوند و دیگر نمی‌توانند نسخهٔ جدیدتر را به عقب برگردانند.
+- شمارندهٔ تاریخچه علاوه بر Manifest، فایل زندهٔ `Mix.txt` را هم از نظر تعداد URI، اندازه و SHA-256 بررسی می‌کند؛ در وضعیت فعلی فایل اصلی دقیقاً ۱۷۰ URI معتبر دارد.
+- سه Workflow نویسندهٔ فایل‌های `main` در یک گروه هم‌زمانی مشترک قرار گرفته‌اند. Quality Gate نیز YAML و Contextهای GitHub Actions، Bash، JavaScript، تست‌ها و صحت تاریخچه را کنترل می‌کند.
+- پس‌زمینهٔ سایت به لایه‌های Aurora، خطوط انتقال داده و Packetهای نورانی ارتقا یافته؛ انیمیشن ماوس‌محور نیست، در تب پنهان متوقف می‌شود و تنظیم Reduce Motion را رعایت می‌کند.
 
 **قالب‌های ورودی:** Clash Verge Rev به Remote Profile با قالب Clash/Mihomo YAML نیاز دارد. FlClash علاوه بر پروفایل Clash، Subscription URL و ورودی‌هایی مانند Xray JSON / Share Links را هم می‌پذیرد؛ سازگاری Feed Mix را با نسخه نصب‌شده آزمایش کن.
 
-برای جزئیات نصب نسخهٔ جاری، بکاپ رمزگذاری‌شده، رفع خطای 403، Secretهای GitHub و دستورات Wrangler، فایل [README_UPGRADE_FA_V5_5.md](README_UPGRADE_FA_V5_5.md) را بخوان. جدول دقیق‌تر سازگاری در [docs/CLIENTS_COMPATIBILITY_FA.md](docs/CLIENTS_COMPATIBILITY_FA.md) است.
+برای نصب/ارتقا، Secretها، بازیابی بکاپ و ترتیب اجرای همهٔ Workflowها، راهنمای واحد [README_SETUP_FA.md](README_SETUP_FA.md) را بخوان. جدول دقیق‌تر سازگاری در [docs/CLIENTS_COMPATIBILITY_FA.md](docs/CLIENTS_COMPATIBILITY_FA.md) است.
 
 ---
 
@@ -171,12 +175,12 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 5. نسخهٔ فعال قبلی آرشیو و شمارنده به‌روزرسانی ثبت می‌شود؛ سپس `Mix.txt` جدید Commit و Worker برای همگام‌سازی D1 و اعلان مشترکان فراخوانی می‌شود.
 6. پس از ثبت نتیجه، قطعه‌های موقت D1 حذف می‌شوند و ربات گزارش موفقیت، عدم تغییر یا خطا را به فرستنده می‌دهد.
 
-برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴ (آپلود کانفیگ) و ۰۰۵ (منابع متفرقه تلگرامی)، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA_V5_5.md`](README_UPGRADE_FA_V5_5.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
+برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴ (آپلود کانفیگ) و ۰۰۵ (منابع متفرقه تلگرامی)، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_SETUP_FA.md`](README_SETUP_FA.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
 
 ## 🛡 معماری پایداری و اتوماسیون
 
 - **Single source of truth:** `Mix.txt` فایل فعال، `config-history.json` مرجع تاریخچه و `CONFIG_HISTORY.md` خروجی نمایشی است.
-- **Serial updates:** یک `concurrency group` در GitHub Actions جلوی اجرای هم‌زمان پردازش‌های آرشیو/جایگزینی را می‌گیرد؛ هر اجرا صف پایدار D1 را تخلیه می‌کند و Workflow هر ۱۰ دقیقه برای بازیابی آپلودهای معطل اجرا می‌شود.
+- **Serial updates:** یک `concurrency group` در GitHub Actions جلوی اجرای هم‌زمان پردازش‌های آرشیو/جایگزینی را می‌گیرد؛ هر اجرا صف پایدار D1 را تخلیه می‌کند و Workflow هر ۱۵ دقیقه برای بازیابی آپلودهای معطل اجرا می‌شود.
 - **Integrity:** برای هر نسخه SHA-256 ثبت می‌شود و فایل خام هنگام دریافت از D1 دوباره با هش ورودی تطبیق داده می‌شود.
 - **Safe fallback:** ورودی نامعتبر یا تکراری فایل فعال را تغییر نمی‌دهد؛ خطای Git push نیز به‌عنوان انتشار موفق گزارش نمی‌شود.
 - **Private staging:** payload موقت در D1 قطعه‌بندی و بعد از Callback حذف می‌شود؛ فقط متادیتای audit باقی می‌ماند.
@@ -184,7 +188,7 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 - **Responsive dashboard:** نسخه، شمارنده، تعداد کانفیگ و آرشیو در دسکتاپ و موبایل از Manifest زنده بارگذاری می‌شود.
 - **Cache strategy:** Service Worker برای داده‌های JSON پویا ابتدا شبکه را بررسی می‌کند و فقط در حالت آفلاین از cache استفاده می‌کند.
 
-برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۵](README_UPGRADE_FA_V5_5.md) را ببینید.
+برای اجرای تست‌ها و استقرار کامل، راهنمای [راهنمای استقرار نسخهٔ ۵.۶](README_SETUP_FA.md) را ببینید.
 
 ---
 

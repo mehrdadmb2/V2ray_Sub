@@ -2,7 +2,7 @@
   'use strict';
   const badge = document.getElementById('projectVersionBadge');
   if (!badge) return;
-  const fallback = badge.textContent.trim() || 'v5.5';
+  const fallback = badge.textContent.trim() || 'v5.6';
   const controller = new AbortController();
   const timer = window.setTimeout(() => controller.abort(), 6500);
   fetch('https://api.github.com/repos/mehrdadmb2/V2ray_Sub/releases/latest', {

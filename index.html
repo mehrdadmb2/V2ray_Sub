@@ -46,7 +46,7 @@
           "name": "V2ray_Sub",
           "applicationCategory": "UtilitiesApplication",
           "operatingSystem": "Web, Android, iOS, Windows, macOS, Linux",
-          "softwareVersion": "5.5.0",
+          "softwareVersion": "5.6.0",
           "url": "https://mehrdadmb2.github.io/V2ray_Sub/",
           "downloadUrl": "https://github.com/mehrdadmb2/V2ray_Sub",
           "license": "https://opensource.org/license/mit/",
@@ -74,7 +74,7 @@
             platformName: "V2ray_Sub",
             platformType: "web",
             environment: "production",
-            appVersion: "V5.5.0",
+            appVersion: "V5.6.0",
             requestTimeoutMs: 12000,
             heartbeatMs: 30000,
             queueFlushMs: 60000
@@ -1841,7 +1841,7 @@ body.v5-lock{overflow:hidden}
 #v5ScrollProgress span{display:block;height:100%;width:0%;background:linear-gradient(90deg,#8b5cf6,#38bdf8,#34d399);box-shadow:0 0 16px rgba(56,189,248,.45);transition:width .08s linear}
 </style>
 
-    <link rel="stylesheet" href="./assets/css/network-background.css?v=5.5.0" />
+    <link rel="stylesheet" href="./assets/css/network-background.css?v=5.6.0" />
     <link rel="stylesheet" href="./assets/css/external-sources.css" />
     <link rel="stylesheet" href="./assets/css/config-history.css" />
   <link rel="stylesheet" href="./assets/css/guide-experience.css?v=6.0.0">
@@ -1881,7 +1881,7 @@ body.v5-lock{overflow:hidden}
             <div class="logo-area">
                 <span class="logo-icon"><i class="fas fa-satellite-dish"></i></span>
                 <span class="logo-text">V2ray_Sub</span>
-                <span class="logo-badge" id="projectVersionBadge"><i class="fas fa-code-branch"></i> v5.5</span>
+                <span class="logo-badge" id="projectVersionBadge"><i class="fas fa-code-branch"></i> v5.6</span>
             </div>
             <div class="status-chip">
                 <span class="status-dot"></span>
@@ -2560,7 +2560,7 @@ body.v5-lock{overflow:hidden}
         <div class="external-brandline">
           <span class="external-mark"><i class="fas fa-satellite-dish"></i></span>
           <span class="external-eyebrow">SEPARATE WORKSPACE · OPT-IN SOURCES</span>
-          <span class="external-version">V5.5 / LAB</span>
+          <span class="external-version">V5.6 / LAB</span>
         </div>
         <div class="external-title-row">
           <div>
@@ -2973,7 +2973,8 @@ body.v5-lock{overflow:hidden}
 
             // ===== FETCH =====
             async function fetchConfigsFromUrl(url) {
-                const res = await resilientFetch(url, { timeout: 12000 });
+                const requestUrl = url === DEFAULT_URL ? `${url}?_=${Date.now()}` : url;
+                const res = await resilientFetch(requestUrl, { timeout: 12000 });
                 const text = await res.text();
                 const lines = extractSubscriptionLines(text);
                 const configs = lines.map(parseConfigLine).filter(c => c !== null);
@@ -3915,8 +3916,8 @@ body.v5-lock{overflow:hidden}
   setInterval(()=>{if(!document.hidden)load()},60000);
 })();
 </script>
-  <script src="./assets/js/network-background.js?v=5.5.0" defer></script>
-  <script src="./assets/js/release-version.js?v=5.5.0" defer></script>
+  <script src="./assets/js/network-background.js?v=5.6.0" defer></script>
+  <script src="./assets/js/release-version.js?v=5.6.0" defer></script>
   <script src="./assets/js/theme-controller.js" defer></script>
   <script src="./assets/js/external-sources.js" defer></script>
   <script src="./assets/js/config-history.js" defer></script>

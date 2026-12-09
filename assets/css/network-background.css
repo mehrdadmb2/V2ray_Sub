@@ -1,14 +1,95 @@
-/* Lightweight atmospheric network background; no pointer tracking or external runtime. */
+/*
+ * V2ray_Sub cinematic network background
+ * Pure CSS + Canvas; no remote images, pointer tracking or heavy WebGL.
+ */
+:root {
+  --v2sr-bg-0: #030711;
+  --v2sr-bg-1: #071426;
+  --v2sr-cyan: rgba(55, 211, 255, .34);
+  --v2sr-blue: rgba(76, 113, 255, .23);
+  --v2sr-violet: rgba(158, 91, 255, .24);
+}
+
+html { background: var(--v2sr-bg-0); }
+body {
+  background: var(--v2sr-bg-0) !important;
+  isolation: isolate;
+}
+
+.animated-bg {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 13% 14%, rgba(20, 110, 177, .20), transparent 31%),
+    radial-gradient(ellipse at 86% 17%, rgba(105, 66, 202, .18), transparent 34%),
+    radial-gradient(ellipse at 58% 92%, rgba(0, 154, 177, .13), transparent 32%),
+    linear-gradient(122deg, #030711 0%, #071426 36%, #0a1028 67%, #04101b 100%) !important;
+  background-size: auto !important;
+  animation: none !important;
+}
+
+/* Fine perspective grid, fading before it reaches the content. */
+.animated-bg::before {
+  content: "";
+  position: absolute;
+  inset: 18% -18% -45%;
+  transform: perspective(720px) rotateX(61deg) scale(1.25);
+  transform-origin: center top;
+  background-image:
+    linear-gradient(rgba(114, 195, 255, .075) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(114, 195, 255, .075) 1px, transparent 1px);
+  background-size: 58px 58px;
+  mask-image: linear-gradient(to bottom, rgba(0,0,0,.66), transparent 78%);
+  opacity: .38;
+  pointer-events: none;
+}
+
+/* Soft, very slow aurora haze; independent from the canvas animation. */
+.animated-bg::after {
+  content: "";
+  position: absolute;
+  inset: -28%;
+  background:
+    radial-gradient(ellipse at 24% 48%, rgba(0, 193, 255, .10), transparent 30%),
+    radial-gradient(ellipse at 75% 42%, rgba(143, 92, 255, .12), transparent 34%),
+    radial-gradient(ellipse at 50% 78%, rgba(0, 222, 190, .075), transparent 28%);
+  filter: blur(44px);
+  opacity: .8;
+  transform: translate3d(0,0,0);
+  animation: v2sr-aurora-drift 42s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+@keyframes v2sr-aurora-drift {
+  0% { transform: translate3d(-1.5%, -1%, 0) scale(.98); }
+  50% { transform: translate3d(1.2%, 1.4%, 0) scale(1.025); }
+  100% { transform: translate3d(-.4%, 1%, 0) scale(1.01); }
+}
+
 .network-canvas {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 0 !important;
+  display: block;
   width: 100%;
   height: 100%;
-  pointer-events: none;
-  opacity: .52;
+  pointer-events: none !important;
+  opacity: .88;
   contain: strict;
 }
+
+.orb {
+  z-index: 0 !important;
+  filter: blur(155px) !important;
+  opacity: .075 !important;
+  animation-duration: 58s !important;
+}
+.orb1 { background: #2578d9 !important; }
+.orb2 { background: #00b9bf !important; }
+.orb3 { background: #7e55dc !important; }
+
 body::after {
   content: "";
   position: fixed;
@@ -16,14 +97,24 @@ body::after {
   z-index: 0;
   pointer-events: none;
   background:
-    radial-gradient(ellipse at 50% 12%, rgba(14, 165, 233, .075), transparent 48%),
-    linear-gradient(180deg, rgba(3, 8, 18, .12), rgba(3, 8, 18, .32));
+    radial-gradient(ellipse at 50% 38%, transparent 18%, rgba(2, 6, 15, .18) 68%, rgba(1, 4, 10, .62) 100%),
+    linear-gradient(180deg, rgba(2, 7, 16, .04), rgba(2, 7, 16, .24));
 }
-.glass-container { z-index: 1; }
-@media (max-width: 700px) {
-  .network-canvas { opacity: .33; }
-  .orb { filter: blur(88px) !important; opacity: .12 !important; }
+
+.glass-container {
+  position: relative;
+  z-index: 1;
 }
+
+@media (max-width: 760px) {
+  .network-canvas { opacity: .62; }
+  .animated-bg::before { background-size: 48px 48px; opacity: .23; }
+  .animated-bg::after { filter: blur(56px); opacity: .58; }
+  .orb { opacity: .045 !important; }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .network-canvas { opacity: .18; }
+  .animated-bg::after { animation: none !important; }
+  .network-canvas { opacity: .30; }
+  .orb { animation: none !important; }
 }

@@ -29,4 +29,9 @@ npx wrangler deploy
 - `/externalmix` همهٔ خروجی نهایی را به‌صورت فایل TXT می‌فرستد؛ `/externalprotocol` و `/externalcountry` انتخابگر فیلتر دارند.
 - اگر دریافت همهٔ منابع ناموفق باشد، فایل نهایی قبلی حفظ و به‌عنوان stale علامت‌گذاری می‌شود.
 
-برای جزئیات Actions، Secrets و استقرار، فایل `README_UPGRADE_FA.md` در ریشهٔ ریپو را ببین.
+برای جزئیات Actions، Secrets، بازیابی D1 و استقرار، راهنمای واحد [`README_SETUP_FA.md`](../README_SETUP_FA.md) در ریشهٔ ریپو را ببین.
+
+
+## بکاپ و Recovery نسخهٔ 5.6
+
+بعد از هر افزودن یا حذف منبع، Worker موجودی D1 را با AES-256-GCM رمزگذاری و در `data/external-telegram-sources.enc.json` ثبت می‌کند. Workflow جمع‌آوری ابتدا بکاپ رمزگذاری‌شدهٔ ریپو را می‌خواند و فقط در سناریوی بازیابی/نبود بکاپ سراغ D1 می‌رود. مقدار `ADMIN_KEY` در GitHub باید با Secret هم‌نام در Worker دقیقاً یکسان باشد؛ با این حال وجود بکاپ سالم باعث می‌شود خطای D1 با کد 403 مانع پردازش Feed نشود.

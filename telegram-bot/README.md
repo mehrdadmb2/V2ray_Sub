@@ -1,4 +1,4 @@
-# V2ray Sub Radar v5.5 — Cloudflare Worker + D1 + encrypted GitHub backup
+# V2ray Sub Radar v5.6 — Cloudflare Worker + D1 + encrypted GitHub backup
 
 This upgrade targets the currently deployed `@V2raySubRadarBot` and the existing D1 database. It does not require Cron and must not create a new D1 database.
 
@@ -47,7 +47,7 @@ This upgrade targets the currently deployed `@V2raySubRadarBot` and the existing
 
 ## Automatic update behavior
 
-The existing GitHub Action is still the source of update signals; no Cloudflare Worker Cron trigger is required. GitHub Actions also has a 10-minute scheduled queue-recovery run for pending Telegram uploads. Its current path filter watches `Mix.txt`. When Mix changes, the Worker broadcasts the Mix update and Mix file only. Irancell/MCI remain accessible through `/irancell`, `/mci`, and `/files` for manual download.
+The existing GitHub Action is still the source of update signals; no Cloudflare Worker Cron trigger is required. GitHub Actions also has a 15-minute scheduled queue-recovery run for pending Telegram uploads. Its current path filter watches `Mix.txt`. When Mix changes, the Worker broadcasts the Mix update and Mix file only. Irancell/MCI remain accessible through `/irancell`, `/mci`, and `/files` for manual download.
 
 
 ## v5.1 — historical guide and isolated external sources
@@ -71,10 +71,10 @@ After deploying `src/index.js`, refresh Telegram's command list using the existi
 
 ## v5.2 — processed External Lab
 
-- Read `CHANGELOG_v5_2.md` for the current release details.
+- Read the root `README_SETUP_FA.md` for current installation, recovery and workflow details.
 - The External collector and renamer are separate workflows; the renamer follows the collector through `workflow_run`.
 - The final `External.txt` is renamed and de-duplicated; `External-raw.txt` is retained separately for audit/reprocessing.
-- See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA_V5_5.md` for the current setup, filtering and deployment instructions.
+- See `EXTERNAL_LAB_FA.md` and the root `README_SETUP_FA.md` for the current setup, filtering and deployment instructions.
 - Preserve the deployed `wrangler.toml` and its real D1 ID.
 
 
@@ -103,12 +103,12 @@ npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_c
 4. Merge the three `CONFIG_UPLOAD_*` variables from this sample `wrangler.toml` into the deployed Worker config. Preserve the real D1 `database_id`; this repository ZIP contains a placeholder value.
 5. Deploy and refresh Telegram's command list through the existing authenticated `POST /admin/setup` endpoint.
 
-Full current PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA_V5_5.md`.
+Full current PowerShell deployment and troubleshooting steps are in the root `README_SETUP_FA.md`.
 
 
 ### پایداری صف آپلود در نسخه 5.3
 
-Workflow مرکزی همهٔ آپلودهای `queued` و `processing` را از Endpoint داخلی صف D1 بازیابی می‌کند؛ یک Sweep زمان‌بندی‌شدهٔ ۱۰ دقیقه‌ای نیز برای بازیابی رویدادهای ازدست‌رفته در نظر گرفته شده است. در هر اجرا حداکثر ۱۰۰ مورد دریافت می‌شود. محتوای خام هرگز Commit نمی‌شود.
+Workflow مرکزی همهٔ آپلودهای `queued` و `processing` را از Endpoint داخلی صف D1 بازیابی می‌کند؛ یک Sweep زمان‌بندی‌شدهٔ ۱۵ دقیقه‌ای نیز برای بازیابی رویدادهای ازدست‌رفته در نظر گرفته شده است. در هر اجرا حداکثر ۱۰۰ مورد دریافت می‌شود. محتوای خام هرگز Commit نمی‌شود.
 
 
 ## v5.4 — Client Guides & Telegram-managed External Subscriptions
@@ -131,18 +131,23 @@ Commands:
 
 ### Migration and deployment
 
-Apply `database/upgrade_005_external_subscriptions.sql` to the existing D1 database after the earlier migrations. Keep the current database ID and Worker name. Existing Secrets are retained; the external collector workflow also needs the GitHub repository secrets `V2RAY_RADAR_WORKER_URL` and `ADMIN_KEY`. The Worker needs `GITHUB_WRITE_TOKEN` (or its existing `GITHUB_TOKEN` fallback) with repository **Contents: Read and write** permission. This is the historical v5.4 migration note; for the current v5.5 deployment, follow [`../README_UPGRADE_FA_V5_5.md`](../README_UPGRADE_FA_V5_5.md).
+Apply `database/upgrade_005_external_subscriptions.sql` to the existing D1 database after the earlier migrations. Keep the current database ID and Worker name. Existing Secrets are retained; the external collector workflow also needs the GitHub repository secrets `V2RAY_RADAR_WORKER_URL` and `ADMIN_KEY`. The Worker needs `GITHUB_WRITE_TOKEN` (or its existing `GITHUB_TOKEN` fallback) with repository **Contents: Read and write** permission. This is the historical v5.4 migration note; for the current v5.6 deployment, follow [`../README_SETUP_FA.md`](../README_SETUP_FA.md).
 
 
-## v5.5 — encrypted source backup, repository-first Actions and automatic releases
+## v5.6 — stale-upload protection, workflow quality gate and background refresh
 
 - After every Telegram source add or remove, the Worker reads the current D1 inventory, encrypts it using AES-256-GCM and updates `data/external-telegram-sources.enc.json` through the GitHub Contents API. The backup contains ciphertext only; keep the encryption key outside Git.
 - Configure the same `EXTERNAL_SOURCES_BACKUP_KEY` (at least 32 characters) as a Cloudflare Worker secret and a GitHub Actions repository secret. Generate a fresh key with `openssl rand -base64 32` or PowerShell's `RandomNumberGenerator`; do not commit it.
 - The Worker PAT must be fine-grained and restricted to `mehrdadmb2/V2ray_Sub` with `Contents: Read and write`. The token is used for the encrypted backup commit and `repository_dispatch`.
 - The Actions secret `ADMIN_KEY` must exactly match the Cloudflare Worker secret `ADMIN_KEY`; this is the required header for D1 recovery. The Actions workflow first decrypts the repository file and continues from it when the D1 endpoint returns 403.
 - Recovery can be requested from Actions → `External Subscriptions · Health & Parser` → Run workflow → `reconcile_d1 = true`. A daily scheduled reconciliation also attempts D1 after loading the repository backup.
-- `.github/workflows/automatic-release.yml` creates the next semantic patch Release after each push to `main`, with a title containing the Tehran date. Repository Actions must have `Contents: Read and write` permission.
+- `.github/workflows/automatic-release.yml` creates the next semantic patch Release after the `Project Quality Gate` succeeds for a `main` push, with a title containing the Tehran date. Generated commits made by Actions explicitly dispatch the release workflow because GitHub does not chain normal `push` workflows for the built-in token.
+- `Project Quality Gate` runs actionlint against every workflow, checks embedded Bash syntax, checks JavaScript syntax, executes all regression tests and validates data files.
+- A shared concurrency group serializes the workflows that commit generated files to `main`. External collection always runs before the rename/index workflow.
+- Telegram config uploads carry their D1 `created_at` timestamp. A delayed upload older than the active `Mix.txt` commit is marked superseded and is not allowed to overwrite the newer file. Scheduled queue recovery still handles pending uploads.
+- The live Mix counter reads `Mix.txt` and compares it with `config-history.json`; the current baseline is 170 valid URI lines. Strict history validation checks SHA-256, byte count and every archived revision before commits.
+- The site background uses low-cost Canvas data ribbons and aurora layers, stops when the tab is hidden, caps device-pixel ratio, and respects reduced-motion preferences.
 - GitHub Pages serves the custom `404.html`; other numeric error pages are available as standalone diagnostics, but static GitHub Pages cannot force an upstream HTTP 403/5xx response to render those pages.
-- No new D1 migration is required for v5.5. Preserve the deployed D1 ID, Worker name, bindings and existing secrets.
+- No new D1 migration is required for v5.6. Preserve the deployed D1 ID, Worker name, bindings and existing secrets.
 
-See [`../README_UPGRADE_FA_V5_5.md`](../README_UPGRADE_FA_V5_5.md) for PowerShell setup and recovery steps.
+See [`../README_SETUP_FA.md`](../README_SETUP_FA.md) for PowerShell setup and recovery steps.
