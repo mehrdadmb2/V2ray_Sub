@@ -2,16 +2,26 @@ name: External Subscriptions · Health & Parser
 
 on:
   workflow_dispatch:
+    inputs:
+      reconcile_d1:
+        description: 'Recovery mode: reconcile the encrypted repository backup with Cloudflare D1'
+        required: false
+        default: false
+        type: boolean
   repository_dispatch:
     types: [external-subscription-queued]
   schedule:
     - cron: '17 */6 * * *'
+    - cron: '43 3 * * *'
   push:
     branches: [main]
     paths:
       - 'data/external-sources.json'
+      - 'data/external-telegram-sources.enc.json'
       - 'scripts/fetch-external-sources.mjs'
       - 'scripts/fetch-external-sources.test.mjs'
+      - 'scripts/external-subscriptions-backup.mjs'
+      - 'scripts/external-subscriptions-backup.test.mjs'
       - 'scripts/process-external-subscriptions.mjs'
       - 'scripts/process-external-subscriptions.test.mjs'
       - '.github/workflows/external-sources-check.yml'
@@ -26,66 +36,128 @@ concurrency:
 jobs:
   fetch-validate-and-report:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
+    env:
+      EXTERNAL_SOURCES_BACKUP_KEY: ${{ secrets.EXTERNAL_SOURCES_BACKUP_KEY }}
+      EXTERNAL_SOURCES_BACKUP_FILE: data/external-telegram-sources.enc.json
+      EXTERNAL_DYNAMIC_SOURCES_PATH: ${{ runner.temp }}/external-dynamic-sources.json
+      FORCE_D1_SYNC: ${{ github.event.client_payload.reconcile_d1 == true || inputs.reconcile_d1 == true || github.event.schedule == '43 3 * * *' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
+          ref: main
           fetch-depth: 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v7
         with:
           node-version: '24'
+          package-manager-cache: false
 
-      - name: Validate collector syntax and parser tests
+      - name: Validate collector, backup and parser tests
         run: |
           node --check scripts/fetch-external-sources.mjs
+          node --check scripts/external-subscriptions-backup.mjs
           node --check scripts/process-external-subscriptions.mjs
-          node --test scripts/fetch-external-sources.test.mjs scripts/process-external-subscriptions.test.mjs
           node --check telegram-bot/src/index.js
           node --check assets/js/external-sources.js
           node --check assets/js/theme-controller.js
+          node --test scripts/fetch-external-sources.test.mjs scripts/external-subscriptions-backup.test.mjs scripts/process-external-subscriptions.test.mjs
 
-      - name: Load private Telegram-managed subscription URLs from D1
+      - name: Load encrypted repository inventory first; use D1 only for recovery
+        id: inventory
         shell: bash
         env:
           WORKER_URL: ${{ secrets.V2RAY_RADAR_WORKER_URL }}
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
-          EVENT_NAME: ${{ github.event_name }}
         run: |
           set -euo pipefail
-          OUTPUT="$RUNNER_TEMP/external-dynamic-sources.json"
-          if [ -z "${WORKER_URL:-}" ] || [ -z "${ADMIN_KEY:-}" ]; then
-            echo 'V2RAY_RADAR_WORKER_URL and ADMIN_KEY are required; refusing to publish an incomplete source inventory.' >&2
+          OUTPUT="$EXTERNAL_DYNAMIC_SOURCES_PATH"
+          BACKUP='data/external-telegram-sources.enc.json'
+          BACKUP_READY=false
+          D1_READY=false
+          mkdir -p "$(dirname "$OUTPUT")"
+
+          if [ -f "$BACKUP" ] && [ -n "${EXTERNAL_SOURCES_BACKUP_KEY:-}" ]; then
+            if node scripts/external-subscriptions-backup.mjs decrypt; then
+              BACKUP_READY=true
+              echo 'Telegram source inventory restored from encrypted repository backup.'
+            else
+              echo '::warning::Repository backup could not be decrypted; D1 recovery will be attempted.'
+            fi
+          elif [ -f "$BACKUP" ]; then
+            echo '::warning::Encrypted backup exists but EXTERNAL_SOURCES_BACKUP_KEY is missing; D1 recovery will be attempted.'
+          else
+            echo 'No encrypted Telegram source backup exists yet; initial D1 recovery is required.'
+          fi
+
+          TRY_D1=false
+          if [ "$FORCE_D1_SYNC" = 'true' ] || [ "$BACKUP_READY" != 'true' ]; then TRY_D1=true; fi
+
+          if [ "$TRY_D1" = 'true' ]; then
+            if [ -z "${WORKER_URL:-}" ] || [ -z "${ADMIN_KEY:-}" ]; then
+              if [ "$BACKUP_READY" = 'true' ]; then
+                echo '::warning::D1 recovery secrets are absent; continuing with the repository backup.'
+              else
+                echo 'D1 recovery requires V2RAY_RADAR_WORKER_URL and ADMIN_KEY, and no usable repository backup exists.' >&2
+                exit 1
+              fi
+            else
+              WORKER_URL="${WORKER_URL%/}"
+              HTTP_STATUS=$(curl --silent --show-error \
+                --retry 3 --retry-all-errors --retry-delay 2 \
+                --connect-timeout 10 --max-time 45 \
+                -H "X-Text-Queue-Key: $ADMIN_KEY" \
+                -o "$RUNNER_TEMP/external-d1-inventory.json" \
+                -w '%{http_code}' \
+                "$WORKER_URL/internal/external-subscriptions" || true)
+
+              if [[ "$HTTP_STATUS" =~ ^2 ]] && jq -e '(.sources | type) == "array" and (.sources | length) <= 80' "$RUNNER_TEMP/external-d1-inventory.json" >/dev/null; then
+                cp "$RUNNER_TEMP/external-d1-inventory.json" "$OUTPUT"
+                if [ -z "${EXTERNAL_SOURCES_BACKUP_KEY:-}" ]; then
+                  echo 'D1 returned sources but EXTERNAL_SOURCES_BACKUP_KEY is required to encrypt and commit the repository backup.' >&2
+                  exit 1
+                fi
+                node scripts/external-subscriptions-backup.mjs encrypt
+                D1_READY=true
+                echo 'D1 recovery succeeded; encrypted repository inventory is now synchronized.'
+              else
+                if [ "$BACKUP_READY" = 'true' ]; then
+                  echo "::warning::Cloudflare D1 fallback failed (HTTP ${HTTP_STATUS:-000}); continuing with the encrypted repository backup. Check that Actions ADMIN_KEY exactly matches the Worker ADMIN_KEY."
+                else
+                  echo "Cloudflare D1 fallback failed (HTTP ${HTTP_STATUS:-000}) and no usable encrypted repository backup is available." >&2
+                  exit 1
+                fi
+              fi
+            fi
+          fi
+
+          if [ "$BACKUP_READY" != 'true' ] && [ "$D1_READY" != 'true' ]; then
+            echo 'No complete Telegram source inventory is available; refusing to publish an incomplete External feed.' >&2
             exit 1
           fi
-          curl --fail-with-body --silent --show-error \
-            --retry 3 --retry-all-errors --retry-delay 2 \
-            --connect-timeout 10 --max-time 45 \
-            -H "X-Text-Queue-Key: $ADMIN_KEY" \
-            "${WORKER_URL%/}/internal/external-subscriptions" -o "$OUTPUT"
-          jq -e '(.sources | type) == "array"' "$OUTPUT" >/dev/null
-          echo "Telegram-managed sources loaded: $(jq '.sources | length' "$OUTPUT")"
-          echo 'Raw URLs are kept in the runner temporary directory and are never committed.'
+          jq -e '(.sources | type) == "array" and (.sources | length) <= 80' "$OUTPUT" >/dev/null
+          echo "inventory_source=$([ "$D1_READY" = 'true' ] && echo D1 || echo repository)" >> "$GITHUB_OUTPUT"
+          echo "telegram_sources=$(jq '.sources | length' "$OUTPUT")" >> "$GITHUB_OUTPUT"
 
       - name: Fetch external subscriptions and build isolated report
         env:
           EXTERNAL_GITHUB_TOKEN: ${{ secrets.EXTERNAL_GITHUB_TOKEN }}
           EXTERNAL_FETCH_TIMEOUT_MS: '15000'
-          EXTERNAL_DYNAMIC_SOURCES_PATH: ${{ runner.temp }}/external-dynamic-sources.json
         run: node scripts/fetch-external-sources.mjs
 
-      - name: Commit generated external data only
+      - name: Commit generated feed, status and encrypted Telegram backup
         shell: bash
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add External-raw.txt data/external-raw-index.json data/external-sources-status.json
+          git add External-raw.txt data/external-raw-index.json data/external-sources-status.json data/external-telegram-sources.enc.json
           if git diff --cached --quiet; then
-            echo "No generated external data changes."
+            echo 'No generated external data or backup changes.'
             exit 0
           fi
-          git commit -m "chore(external): refresh isolated raw subscriptions"
-          git push
+          git commit -m "chore(external): refresh source inventory and reports"
+          git pull --rebase origin main
+          git push origin HEAD:main
