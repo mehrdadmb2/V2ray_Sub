@@ -111,13 +111,14 @@
 
   function renderCard(source) {
     const url = normalizedUrl(source.url);
+    const isTelegramManaged = String(source.id || '').startsWith('tg_') || source.category === 'telegram';
     const health = healthLabels[source.health] ? source.health : 'unknown';
     const count = source.validConfigCount == null ? '—' : number(source.validConfigCount);
     const processed = source.processedConfigCount == null ? '—' : number(source.processedConfigCount);
     const invalid = source.invalidConfigCount == null ? '—' : number(source.invalidConfigCount);
     const protocols = Object.entries(source.protocols || {}).sort((a, b) => Number(b[1]) - Number(a[1]))
       .map(([protocol, total]) => `<span class="external-protocol">${esc(protocol)} · ${number(total)}</span>`).join('');
-    const categoryIcon = source.category === 'workers' ? 'fas fa-cloud' : 'fab fa-github';
+    const categoryIcon = source.category === 'workers' ? 'fas fa-cloud' : source.category === 'telegram' ? 'fab fa-telegram' : 'fab fa-github';
     const statusCode = source.httpStatus ? `HTTP ${esc(source.httpStatus)}` : 'HTTP —';
     const latency = source.latencyMs == null ? '—' : `${number(source.latencyMs)} ms`;
     const note = source.note || (source.health === 'available'
@@ -126,9 +127,9 @@
     return `
       <article class="external-card" data-source-id="${esc(source.id)}">
         <div class="external-card-top"><div class="external-card-title"><span class="external-provider-icon"><i class="${categoryIcon}"></i></span>
-          <div><strong>${esc(source.name || source.id || 'منبع بدون نام')}</strong><small>${esc(source.provider || source.category || 'External')}</small></div>
+          <div><strong>${esc(source.name || source.id || 'منبع بدون نام')}</strong><small>${esc(source.category === 'telegram' ? 'افزوده‌شده از ربات تلگرام · ' : '')}${esc(source.provider || source.category || 'External')}${String(source.id || '').startsWith('tg_') ? ` · ID ${esc(source.id)}` : ''}</small></div>
         </div><span class="external-health ${health}">${healthLabels[health]}</span></div>
-        ${url ? `<a class="external-card-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${esc(linkLabel)}</a>` : '<div class="external-card-url">Invalid URL</div>'}
+        ${url ? (isTelegramManaged ? `<div class="external-card-url" title="آدرس کامل به‌دلیل وجود توکن خصوصی پنهان شده است">🔒 ${esc(linkLabel)} · مسیر محرمانه</div>` : `<a class="external-card-url" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="${esc(url)}">${esc(linkLabel)}</a>`) : '<div class="external-card-url">Invalid URL</div>'}
         <div class="external-card-stats">
           <div class="external-card-stat"><b>${count}</b><span>URI معتبر دریافتی</span></div>
           <div class="external-card-stat"><b>${processed}</b><span>کانفیگ در خروجی نهایی</span></div>
@@ -137,7 +138,7 @@
         <div class="external-card-stats"><div class="external-card-stat"><b>${latency}</b><span>${statusCode}</span></div><div class="external-card-stat"><b>${number(source.bytes || 0)}</b><span>بایت دریافتی</span></div><div class="external-card-stat"><b>${number(source.duplicateCount || 0)}</b><span>تکراری منبع</span></div></div>
         <div class="external-protocols">${protocols || '<span class="external-card-note">توزیع پروتکل هنوز موجود نیست</span>'}</div>
         <p class="external-card-note">${esc(note)}</p><div class="external-card-note">آخرین بررسی: ${esc(dateTime(source.lastCheckedAt))}</div>
-        <div class="external-card-actions">${url ? `<button type="button" data-copy-url="${esc(url)}"><i class="far fa-copy"></i> کپی لینک</button><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> بازکردن</a>` : ''}</div>
+        <div class="external-card-actions">${url && !isTelegramManaged ? `<button type="button" data-copy-url="${esc(url)}"><i class="far fa-copy"></i> کپی لینک</button><a href="${esc(url)}" target="_blank" rel="noopener noreferrer"><i class="fas fa-arrow-up-right-from-square"></i> بازکردن</a>` : (isTelegramManaged ? '<span class="external-card-note">لینک کامل در D1 خصوصی نگهداری می‌شود.</span>' : '')}</div>
       </article>`;
   }
 

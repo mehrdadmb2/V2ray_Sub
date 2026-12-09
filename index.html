@@ -27,7 +27,7 @@
             platformName: "V2ray_Sub",
             platformType: "web",
             environment: "production",
-            appVersion: "V5.3",
+            appVersion: "V5.4",
             requestTimeoutMs: 12000,
             heartbeatMs: 30000,
             queueFlushMs: 60000
@@ -1796,6 +1796,7 @@ body.v5-lock{overflow:hidden}
 
     <link rel="stylesheet" href="./assets/css/external-sources.css" />
     <link rel="stylesheet" href="./assets/css/config-history.css" />
+  <link rel="stylesheet" href="./assets/css/guide-experience.css?v=6.0.0">
 </head>
 
 <body>
@@ -1831,7 +1832,7 @@ body.v5-lock{overflow:hidden}
             <div class="logo-area">
                 <span class="logo-icon"><i class="fas fa-satellite-dish"></i></span>
                 <span class="logo-text">V2ray_Sub</span>
-                <span class="logo-badge"><i class="fas fa-code-branch"></i> v5.3</span>
+                <span class="logo-badge"><i class="fas fa-code-branch"></i> v5.4</span>
             </div>
             <div class="status-chip">
                 <span class="status-dot"></span>
@@ -2082,52 +2083,52 @@ body.v5-lock{overflow:hidden}
         <!-- ===== بخش دوم: راهنمای تصویری (Tutorial) ===== -->
         <!-- ============================================================ -->
 
-        <section id="guides">
-        <div class="tutorial-heading">
-          <div><h2 class="section-title"><i class="fas fa-mobile-alt"></i> 📲 راهنمای اضافه کردن اشتراک به V2rayNG (اندروید)</h2>
-          <span class="tutorial-note"><i class="fas fa-mouse-pointer"></i> روی هر تصویر بزنید تا بزرگ شود</span>
-        </div>
-        <p style="color:#94a3b8; margin-bottom:0.8rem;">مراحل زیر را به‌ترتیب دنبال کنید:</p>
-        <div class="gallery">
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-41-55-096_com.v2ray.ang-edit.jpg" alt="Step 1" />
-                <div class="caption">1️⃣ اجرای V2rayNG</div>
+        <section id="guides" class="v6-guide-hub">
+          <div class="v6-guide-hero">
+            <div class="v6-guide-hero-art"><img src="Pic/guide-art/network-lab.webp" alt="تصویر مفهومی راهنمای اتصال و اشتراک" loading="lazy"></div>
+            <div class="v6-guide-hero-copy">
+              <span class="v6-eyebrow"><i class="fas fa-wand-magic-sparkles"></i> VISUAL LEARNING CENTER · V6</span>
+              <h2 class="section-title">راهنمای هوشمند کلاینت‌ها</h2>
+              <p>برنامه‌ات را انتخاب کن تا مسیر افزودن Subscription را مرحله‌به‌مرحله ببینی. تصاویر واقعی V2rayNG و NPV از اسکرین‌شات‌های پروژه استفاده می‌کنند؛ برای سایر کلاینت‌ها تصویر معرفی مفهومی و راهنمای متنی شفاف نمایش داده می‌شود.</p>
+              <div class="v6-guide-pills"><span><i class="fas fa-images"></i> نمایش تمام‌صفحه تصاویر</span><span><i class="fas fa-mobile-screen"></i> سازگار با موبایل</span><span><i class="fas fa-keyboard"></i> مراحل قابل کپی</span></div>
             </div>
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-42-51-665_com.v2ray.ang-edit.jpg" alt="Step 2" />
-                <div class="caption">2️⃣ منوی اشتراک‌ها</div>
-            </div>
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-43-25-782_com.v2ray.ang-edit.jpg" alt="Step 3" />
-                <div class="caption">3️⃣ افزودن اشتراک جدید</div>
-            </div>
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-44-08-341_com.v2ray.ang-edit.jpg" alt="Step 4" />
-                <div class="caption">4️⃣ وارد کردن اطلاعات</div>
-            </div>
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-46-29-900_com.v2ray.ang-edit.jpg" alt="Step 5" />
-                <div class="caption">5️⃣ به‌روزرسانی</div>
-            </div>
-            <div class="gallery-item">
-                <img src="Pic/Screenshot_2025-02-27-14-46-54-915_com.v2ray.ang.jpg" alt="Step 6" />
-                <div class="caption">✅ اشتراک اضافه شد! 🎉</div>
-            </div>
-        </div>
-        <p style="color:#94a3b8; font-size:0.9rem;">💡 <strong>نکته:</strong> همیشه اشتراک‌های خود را به‌روزرسانی کنید تا از سرورهای فعال استفاده کنید. 🔄</p>
+          </div>
 
-        <!-- NPV Tunnel tutorial, using the reference repository images -->
-        <div class="tutorial-heading" style="margin-top:2rem;">
-          <h2 class="section-title"><img src="Pic/NPV tunnel/icon.jpg" alt="NPV Tunnel" style="width:30px;height:30px;border-radius:9px;object-fit:cover;"> 📲 راهنمای اضافه کردن اشتراک به NPV Tunnel</h2>
-          <span class="tutorial-note">۵ مرحله · Config → + → Add Subscription → URL → Refresh & Ping</span>
-        </div>
-        <div class="gallery" id="npvGallery">
-          <div class="gallery-item" data-image="Pic/NPV tunnel/1.jpg" data-caption="1️⃣ باز کردن برنامه و ورود به Config"><img src="Pic/NPV tunnel/1.jpg" alt="NPV Tunnel step 1" loading="lazy"><div class="caption">1️⃣ باز کردن برنامه و کلیک روی Config</div></div>
-          <div class="gallery-item" data-image="Pic/NPV tunnel/2.jpg" data-caption="2️⃣ زدن دکمه + پایین صفحه"><img src="Pic/NPV tunnel/2.jpg" alt="NPV Tunnel step 2" loading="lazy"><div class="caption">2️⃣ زدن دکمه +</div></div>
-          <div class="gallery-item" data-image="Pic/NPV tunnel/3.jpg" data-caption="3️⃣ انتخاب Add Subscription"><img src="Pic/NPV tunnel/3.jpg" alt="NPV Tunnel step 3" loading="lazy"><div class="caption">3️⃣ انتخاب Add Subscription</div></div>
-          <div class="gallery-item" data-image="Pic/NPV tunnel/4.jpg" data-caption="4️⃣ وارد کردن نام دلخواه و Subscription URL"><img src="Pic/NPV tunnel/4.jpg" alt="NPV Tunnel step 4" loading="lazy"><div class="caption">4️⃣ نام دلخواه + Subscription URL</div></div>
-          <div class="gallery-item" data-image="Pic/NPV tunnel/5.jpg" data-caption="5️⃣ تأیید، Refresh و Ping"><img src="Pic/NPV tunnel/5.jpg" alt="NPV Tunnel step 5" loading="lazy"><div class="caption">5️⃣ تأیید → Refresh → Ping → تمام</div></div>
-        </div>
+          <div class="v6-guide-launch-grid" aria-label="انتخاب راهنمای کلاینت">
+            <button type="button" class="v6-guide-launch" data-guide="v2rayng"><img src="Pic/guide-art/android-secure.webp" alt="" loading="lazy"><span><b>V2rayNG</b><small>Android · راهنمای تصویری واقعی</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="v2rayn"><img src="Pic/guide-art/desktop-suite.webp" alt="" loading="lazy"><span><b>v2rayN</b><small>Windows · Linux · macOS</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="hiddify"><img src="Pic/guide-art/cross-platform.webp" alt="" loading="lazy"><span><b>Hiddify</b><small>همه‌سکویی · آسان</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="npv"><img src="Pic/guide-art/apple-devices.webp" alt="" loading="lazy"><span><b>NPV Tunnel</b><small>iPhone / iPad · Android app جداگانه</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="v2box"><img src="Pic/guide-art/profile-import.webp" alt="" loading="lazy"><span><b>V2Box</b><small>Android + Apple devices</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="streisand"><img src="Pic/guide-art/apple-devices.webp" alt="" loading="lazy"><span><b>Streisand</b><small>iPhone / iPad</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="clashverge"><img src="Pic/guide-art/network-lab.webp" alt="" loading="lazy"><span><b>Clash Verge Rev</b><small>Desktop · Clash YAML</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+            <button type="button" class="v6-guide-launch" data-guide="flclash"><img src="Pic/guide-art/profile-import.webp" alt="" loading="lazy"><span><b>FlClash</b><small>Mobile + Desktop · URL / JSON / Clash</small></span><i class="fas fa-arrow-up-left-from-circle"></i></button>
+          </div>
+
+          <div class="v6-guide-warning"><i class="fas fa-circle-info"></i><div><b>نکته سازگاری فرمت</b><p>لینک Mix این پروژه شامل URIهای V2Ray است. V2rayNG، v2rayN و Hiddify مسیر مستقیم مناسب‌تری دارند. Clash Verge Rev به پروفایل Clash/Mihomo (YAML) نیاز دارد؛ FlClash علاوه بر پروفایل Clash، Subscription URL و ورودی‌هایی مثل Xray JSON/Share Link را هم توضیح می‌دهد. سازگاری فید Mix را با نسخه نصب‌شده آزمایش کن.</p></div></div>
+
+          <div class="v6-screenshot-section">
+            <div class="v6-screenshot-head"><div><span class="v6-eyebrow">REAL APP SCREENSHOTS</span><h3>V2rayNG · راهنمای تصویری اندروید</h3><p>هر تصویر را لمس کن تا در اندازه بزرگ باز شود.</p></div><span class="v6-step-count">۶ مرحله</span></div>
+            <div class="gallery v6-gallery" id="v2rayngGallery">
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-41-55-096_com.v2ray.ang-edit.jpg" data-caption="۱ · اجرای V2rayNG"><img src="Pic/Screenshot_2025-02-27-14-41-55-096_com.v2ray.ang-edit.jpg" alt="اجرای برنامه V2rayNG" loading="lazy"><div class="caption">۱ · اجرای V2rayNG</div></div>
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-42-51-665_com.v2ray.ang-edit.jpg" data-caption="۲ · منوی Subscription"><img src="Pic/Screenshot_2025-02-27-14-42-51-665_com.v2ray.ang-edit.jpg" alt="باز کردن منوی Subscription در V2rayNG" loading="lazy"><div class="caption">۲ · منوی Subscription</div></div>
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-43-25-782_com.v2ray.ang-edit.jpg" data-caption="۳ · افزودن اشتراک"><img src="Pic/Screenshot_2025-02-27-14-43-25-782_com.v2ray.ang-edit.jpg" alt="افزودن اشتراک جدید" loading="lazy"><div class="caption">۳ · افزودن اشتراک</div></div>
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-44-08-341_com.v2ray.ang-edit.jpg" data-caption="۴ · وارد کردن URL"><img src="Pic/Screenshot_2025-02-27-14-44-08-341_com.v2ray.ang-edit.jpg" alt="وارد کردن نام و لینک اشتراک" loading="lazy"><div class="caption">۴ · وارد کردن URL</div></div>
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-46-29-900_com.v2ray.ang-edit.jpg" data-caption="۵ · به‌روزرسانی اشتراک"><img src="Pic/Screenshot_2025-02-27-14-46-29-900_com.v2ray.ang-edit.jpg" alt="به روز رسانی اشتراک" loading="lazy"><div class="caption">۵ · به‌روزرسانی اشتراک</div></div>
+              <div class="gallery-item" data-image="Pic/Screenshot_2025-02-27-14-46-54-915_com.v2ray.ang.jpg" data-caption="۶ · انتخاب سرور و اتصال"><img src="Pic/Screenshot_2025-02-27-14-46-54-915_com.v2ray.ang.jpg" alt="انتخاب سرور در V2rayNG" loading="lazy"><div class="caption">۶ · انتخاب سرور و اتصال</div></div>
+            </div>
+          </div>
+
+          <div class="v6-screenshot-section">
+            <div class="v6-screenshot-head"><div><span class="v6-eyebrow">REAL APP SCREENSHOTS</span><h3>NPV Tunnel · راهنمای iPhone / iPad</h3><p>این تصاویر مربوط به نسخه iOS هستند؛ برای اندروید، نسخه NapsternetV را جداگانه از منبع رسمی دریافت کن.</p></div><span class="v6-step-count">۵ مرحله</span></div>
+            <div class="gallery v6-gallery" id="npvGallery">
+              <div class="gallery-item" data-image="Pic/NPV tunnel/1.jpg" data-caption="۱ · ورود به بخش Config"><img src="Pic/NPV tunnel/1.jpg" alt="NPV Tunnel - ورود به Config" loading="lazy"><div class="caption">۱ · ورود به Config</div></div>
+              <div class="gallery-item" data-image="Pic/NPV tunnel/2.jpg" data-caption="۲ · فشردن دکمه +"><img src="Pic/NPV tunnel/2.jpg" alt="NPV Tunnel - دکمه افزودن" loading="lazy"><div class="caption">۲ · فشردن دکمه +</div></div>
+              <div class="gallery-item" data-image="Pic/NPV tunnel/3.jpg" data-caption="۳ · انتخاب Add Subscription"><img src="Pic/NPV tunnel/3.jpg" alt="NPV Tunnel - انتخاب Add Subscription" loading="lazy"><div class="caption">۳ · Add Subscription</div></div>
+              <div class="gallery-item" data-image="Pic/NPV tunnel/4.jpg" data-caption="۴ · وارد کردن لینک اشتراک"><img src="Pic/NPV tunnel/4.jpg" alt="NPV Tunnel - وارد کردن URL اشتراک" loading="lazy"><div class="caption">۴ · وارد کردن URL</div></div>
+              <div class="gallery-item" data-image="Pic/NPV tunnel/5.jpg" data-caption="۵ · ذخیره و Refresh"><img src="Pic/NPV tunnel/5.jpg" alt="NPV Tunnel - ذخیره و Refresh" loading="lazy"><div class="caption">۵ · ذخیره، Refresh و Ping</div></div>
+            </div>
+          </div>
         </section>
 
         <hr class="divider" />
@@ -2136,143 +2137,78 @@ body.v5-lock{overflow:hidden}
         <!-- ===== بخش سوم: راهنمای دانلود اپلیکیشن‌ها ===== -->
         <!-- ============================================================ -->
 
-        <section id="clients">
-        <h2 class="section-title"><i class="fas fa-download"></i> 📥 دانلود اپلیکیشن‌های کلاینت V2ray</h2>
-        <p style="color:#94a3b8; margin-bottom:1rem; font-size:0.9rem;">
-            برای استفاده از اشتراک‌های V2ray، به یک کلاینت (برنامه) نیاز دارید. 
-            بهترین و معروف‌ترین کلاینت‌ها را در زیر معرفی کرده‌ایم.
-        </p>
+        <section id="clients" class="v6-client-hub">
+          <div class="v6-client-heading">
+            <div><span class="v6-eyebrow"><i class="fas fa-layer-group"></i> CLIENT ECOSYSTEM · 2026</span><h2 class="section-title"><i class="fas fa-download"></i> کلاینت‌های پیشنهادی برای دستگاه‌های مختلف</h2><p>کلاینت را بر اساس سیستم‌عامل و فرمت Subscription انتخاب کن. وجود یک پروتکل در فهرست قابلیت‌ها به‌تنهایی تضمین نمی‌کند که هر Feed یا فرمت اشتراکی مستقیماً وارد شود.</p></div>
+            <div class="v6-client-heading-art"><img src="Pic/guide-art/cross-platform.webp" alt="دستگاه‌های متصل به یک اشتراک" loading="lazy"></div>
+          </div>
+          <div class="v6-client-filter-note"><i class="fas fa-shield-halved"></i><span>لینک دانلود به صفحه رسمی پروژه یا فروشگاه رسمی هدایت می‌شود. از فایل‌های نصب ناشناس و نسخه‌های تغییر‌یافته استفاده نکن.</span></div>
+          <div class="clients-grid v6-clients-grid">
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/android-secure.webp" alt="تصویر معرفی کلاینت اندروید" loading="lazy"><span class="v6-client-platform">ANDROID</span></div>
+              <div class="client-icon brand-icon"><i class="fab fa-android"></i></div><div class="client-name">V2rayNG</div><div class="client-platform">📱 Android</div>
+              <div class="client-desc">کلاینت متن‌باز و رایج اندروید برای Xray / V2Ray؛ مناسب دریافت لیست URIهای VLESS، VMess، Trojan و Shadowsocks از Subscription.</div>
+              <div class="v6-client-tags"><span class="good">سازگاری مستقیم با Mix</span><span>Auto Update</span><span>Reality</span></div>
+              <div class="v6-client-actions"><a href="https://github.com/2dust/v2rayNG/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="v2rayng"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-        <div class="clients-grid">
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/desktop-suite.webp" alt="تصویر معرفی کلاینت دسکتاپ" loading="lazy"><span class="v6-client-platform">WINDOWS · LINUX · MACOS</span></div>
+              <div class="client-icon brand-icon"><i class="fab fa-windows"></i></div><div class="client-name">v2rayN</div><div class="client-platform">💻 Windows · Linux · macOS</div>
+              <div class="client-desc">کلاینت دسکتاپ چندسکویی با پشتیبانی از Xray و sing-box؛ مدیریت گروه Subscription، بروزرسانی و بررسی تأخیر سرورها.</div>
+              <div class="v6-client-tags"><span class="good">سازگاری مستقیم با Mix</span><span>Subscription Groups</span><span>Advanced</span></div>
+              <div class="v6-client-actions"><a href="https://github.com/2dust/v2rayN/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="v2rayn"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-            <!-- V2rayNG (Android) -->
-            <div class="client-card">
-                <div class="client-icon client-icon-image" role="button" tabindex="0" data-guide="v2rayng" title="باز کردن راهنمای V2rayNG"><img src="Pic/iconv2rayng.jpg" alt="V2rayNG logo" loading="eager" onerror="this.onerror=null;this.closest('.client-icon')?.classList.add('fallback-brand');this.remove();"></div>
-                <div class="client-name">V2rayNG</div>
-                <div class="client-platform">📱 اندروید (Android)</div>
-                <div class="client-desc">
-                    محبوب‌ترین کلاینت V2ray برای اندروید. سبک، سریع و متن‌باز.
-                    پشتیبانی از VMess, VLESS, Trojan, Shadowsocks و Reality.
-                </div>
-                <a href="https://github.com/2dust/v2rayNG/releases" target="_blank" class="client-btn">
-                    <i class="fab fa-github"></i> دانلود از گیت‌هاب
-                </a>
-                <button type="button" class="client-btn client-guide-btn" data-guide="v2rayng"><i class="fas fa-book-open"></i> راهنمای تصویری</button>
-                <div class="client-files">
-                    <strong>نحوه انتخاب فایل:</strong>
-                    <br />
-                    • <span class="highlight-file">arm64-v8a.apk</span> — گوشی‌های جدید (۹۹٪ گوشی‌های امروزی) — <strong>پیشنهادی</strong>
-                    <br />
-                    • <strong>armeabi-v7a.apk</strong> — گوشی‌های قدیمی (۲۰۱۷ به پایین)
-                    <br />
-                    • <strong>x86.apk</strong> — شبیه‌سازهای کامپیوتر (مثل BlueStacks)
-                    <br />
-                    • <strong>universal.apk</strong> — همه معماری‌ها (حجم بیشتر)
-                </div>
-            </div>
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/cross-platform.webp" alt="تصویر معرفی Hiddify" loading="lazy"><span class="v6-client-platform">ANDROID · IOS · DESKTOP</span></div>
+              <div class="client-icon brand-icon"><i class="fas fa-layer-group"></i></div><div class="client-name">Hiddify</div><div class="client-platform">📱 Android / iOS · 💻 Windows / macOS / Linux</div>
+              <div class="client-desc">گزینه چندسکویی ساده با پشتیبانی از فرمت‌های متداول V2Ray، Base64، Clash و sing-box و بروزرسانی خودکار پروفایل.</div>
+              <div class="v6-client-tags"><span class="good">V2Ray / Base64</span><span>Multi-platform</span><span>Auto Update</span></div>
+              <div class="v6-client-actions"><a href="https://github.com/hiddify/hiddify-app/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="hiddify"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-            <!-- v2rayN (Windows) -->
-            <div class="client-card">
-                <div class="client-icon brand-icon"><i class="fab fa-windows" aria-hidden="true"></i><span class="fallback-mark" hidden>WIN</span></div>
-                <div class="client-name">v2rayN</div>
-                <div class="client-platform">💻 ویندوز (Windows)</div>
-                <div class="client-desc">
-                    قدرتمندترین کلاینت V2ray برای ویندوز. رابط کاربری حرفه‌ای، 
-                    پشتیبانی از تمام پروتکل‌ها و قابلیت‌های پیشرفته.
-                </div>
-                <a href="https://github.com/2dust/v2rayN/releases" target="_blank" class="client-btn">
-                    <i class="fab fa-github"></i> دانلود از گیت‌هاب
-                </a>
-                <div class="client-files">
-                    <strong>نحوه انتخاب فایل:</strong>
-                    <br />
-                    • <span class="highlight-file">v2rayN.zip</span> — نسخه کامل (همراه با Xray Core) — <strong>پیشنهادی</strong>
-                    <br />
-                    • <strong>v2rayN-With-Core.zip</strong> — دقیقاً همان نسخه کامل
-                    <br />
-                    • <strong>v2rayN-Without-Core.zip</strong> — فقط برنامه (بدون Xray Core)
-                </div>
-            </div>
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/apple-devices.webp" alt="تصویر معرفی NPV Tunnel" loading="lazy"><span class="v6-client-platform">IOS · IPADOS</span></div>
+              <div class="client-icon brand-icon"><i class="fab fa-apple"></i></div><div class="client-name">NPV Tunnel</div><div class="client-platform">🍎 iPhone · iPad</div>
+              <div class="client-desc">کلاینت iOS برای مدیریت Subscription و کانفیگ‌های VLESS، VMess، Trojan، WireGuard و موارد دیگر. نسخه اندروید با نام NapsternetV عرضه می‌شود.</div>
+              <div class="v6-client-tags"><span class="good">Subscription</span><span>Ping / Refresh</span><span>iOS</span></div>
+              <div class="v6-client-actions"><a href="https://apps.apple.com/us/app/npv-tunnel/id1629465476" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-app-store"></i> App Store</a><a href="https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-google-play"></i> NapsternetV</a><button type="button" class="client-btn client-guide-btn" data-guide="npv"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-            <!-- Hiddify (Multi-Platform) -->
-            <div class="client-card">
-                <div class="client-icon brand-icon"><img src="https://raw.githubusercontent.com/hiddify/hiddify.com/main/docs/assets/hiddify-app-logo.svg" alt="Hiddify official logo" loading="eager"></div>
-                <div class="client-name">Hiddify</div>
-                <div class="client-platform">📱 اندروید · 🍎 iOS · 💻 ویندوز · 🐧 لینوکس · 🍏 مک</div>
-                <div class="client-desc">
-                    کلاینت مدرن و زیبا با پشتیبانی از تمام پروتکل‌ها. 
-                    رابط کاربری ساده و امکانات پیشرفته مانند 
-                    <strong>Reality</strong> و <strong>Hysteria2</strong>.
-                </div>
-                <a href="https://github.com/hiddify/hiddify-app/releases" target="_blank" class="client-btn">
-                    <i class="fab fa-github"></i> دانلود از گیت‌هاب
-                </a>
-                <div class="client-files">
-                    <strong>نحوه انتخاب فایل:</strong>
-                    <br />
-                    • <span class="highlight-file">Hiddify-Android.apk</span> — اندروید (arm64-v8a)
-                    <br />
-                    • <strong>Hiddify-Windows.zip</strong> — ویندوز
-                    <br />
-                    • <strong>Hiddify-macOS.dmg</strong> — مک
-                    <br />
-                    • <strong>Hiddify-Linux.AppImage</strong> — لینوکس
-                </div>
-            </div>
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/profile-import.webp" alt="تصویر معرفی V2Box" loading="lazy"><span class="v6-client-platform">ANDROID · APPLE DEVICES</span></div>
+              <div class="client-icon brand-icon"><i class="fas fa-cubes"></i></div><div class="client-name">V2Box</div><div class="client-platform">📱 Android · 🍎 iPhone · iPad · macOS</div>
+              <div class="client-desc">کلاینت چندسکویی با پشتیبانی از لینک Subscription و JSON V2Ray، به‌همراه VLESS، VMess، Trojan، Reality و Hysteria2.</div>
+              <div class="v6-client-tags"><span>Profiles</span><span>JSON Subscription</span><span>Reality</span></div>
+              <div class="v6-client-actions"><a href="https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-google-play"></i> Google Play</a><a href="https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-app-store"></i> App Store</a><button type="button" class="client-btn client-guide-btn" data-guide="v2box"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-            <!-- NPV Tunnel (iOS + Android) -->
-            <div class="client-card">
-                <div class="client-icon client-icon-image" role="button" tabindex="0" data-guide="npv" title="باز کردن راهنمای NPV Tunnel"><img src="Pic/NPV tunnel/icon.jpg" alt="NPV Tunnel logo" loading="eager" onerror="this.onerror=null;this.closest('.client-icon')?.classList.add('fallback-brand');this.remove();"></div>
-                <div class="client-name">NPV Tunnel (NapsternetV)</div>
-                <div class="client-platform">📱 اندروید · 🍎 iOS</div>
-                <div class="client-desc">
-                    کلاینت قدرتمند با پشتیبانی از V2Ray, SSH, Hysteria2, WireGuard.
-                    قابلیت مدیریت چندین اشتراک و اتصال همزمان.
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-bottom:0.5rem;">
-                    <a href="https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv&hl=en" target="_blank" class="client-btn" style="font-size:0.7rem; padding:0.4rem 1rem;">
-                        <i class="fab fa-google-play"></i> گوگل‌پلی
-                    </a>
-                    <a href="https://apps.apple.com/us/app/npv-tunnel/id1629465476" target="_blank" class="client-btn" style="font-size:0.7rem; padding:0.4rem 1rem;">
-                        <i class="fab fa-app-store"></i> اپ‌استور
-                    </a>
-                </div>
-                <button type="button" class="client-btn client-guide-btn" data-guide="npv"><i class="fas fa-book-open"></i> راهنمای اضافه کردن اشتراک</button>
-                <div class="client-files">
-                    <span style="color:#94a3b8; font-size:0.75rem;">
-                        ✅ برای اندروید از گوگل‌پلی و برای iOS از اپ‌استور دانلود کنید.
-                    </span>
-                </div>
-            </div>
+            <article class="client-card v6-client-card">
+              <div class="v6-client-cover"><img src="Pic/guide-art/apple-devices.webp" alt="تصویر معرفی Streisand" loading="lazy"><span class="v6-client-platform">IOS · IPADOS</span></div>
+              <div class="client-icon brand-icon"><i class="fas fa-compass"></i></div><div class="client-name">Streisand</div><div class="client-platform">🍎 iPhone · iPad</div>
+              <div class="client-desc">کلاینت iOS با پشتیبانی از VLESS Reality، VMess، Trojan، Shadowsocks، Hysteria و WireGuard. نوع ورودی و سازگاری Subscription را قبل از استفاده بررسی کن.</div>
+              <div class="v6-client-tags"><span>VLESS / Reality</span><span>QR / Link</span><span>iOS</span></div>
+              <div class="v6-client-actions"><a href="https://apps.apple.com/us/app/streisand/id6450534064" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-app-store"></i> App Store</a><button type="button" class="client-btn client-guide-btn" data-guide="streisand"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-            <!-- V2Box (iOS + Android) -->
-            <div class="client-card">
-                <div class="client-icon brand-icon"><i class="fas fa-box-open" aria-hidden="true"></i></div>
-                <div class="client-name">V2Box</div>
-                <div class="client-platform">📱 اندروید · 🍎 iOS</div>
-                <div class="client-desc">
-                    کلاینت سبک و سریع با پشتیبانی از V2ray, Xray, Reality, Hysteria.
-                    رابط کاربری ساده و قابلیت تست پینگ.
-                </div>
-                <div style="display:flex; flex-wrap:wrap; gap:0.5rem; justify-content:center; margin-bottom:0.5rem;">
-                    <a href="https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box&hl=en" target="_blank" class="client-btn" style="font-size:0.7rem; padding:0.4rem 1rem;">
-                        <i class="fab fa-google-play"></i> گوگل‌پلی
-                    </a>
-                    <a href="https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690" target="_blank" class="client-btn" style="font-size:0.7rem; padding:0.4rem 1rem;">
-                        <i class="fab fa-app-store"></i> اپ‌استور
-                    </a>
-                </div>
-                <div class="client-files">
-                    <span style="color:#94a3b8; font-size:0.75rem;">
-                        ✅ برای اندروید از گوگل‌پلی و برای iOS از اپ‌استور دانلود کنید.
-                        <br />
-                        ℹ️ پشتیبانی از Reality و Hysteria2
-                    </span>
-                </div>
-            </div>
+            <article class="client-card v6-client-card v6-format-limited">
+              <div class="v6-client-cover"><img src="Pic/guide-art/network-lab.webp" alt="تصویر معرفی Clash Verge Rev" loading="lazy"><span class="v6-client-platform">WINDOWS · MACOS · LINUX</span></div>
+              <div class="client-icon brand-icon"><i class="fas fa-diagram-project"></i></div><div class="client-name">Clash Verge Rev</div><div class="client-platform">💻 Windows · macOS · Linux</div>
+              <div class="client-desc">رابط دسکتاپ مدرن مبتنی بر Clash / Mihomo با مدیریت Remote Profile، قواعد مسیریابی و TUN.</div>
+              <div class="v6-client-tags"><span class="warn">Clash / Mihomo YAML</span><span>Remote Profile</span><span>TUN</span></div>
+              <div class="v6-client-actions"><a href="https://github.com/clash-verge-rev/clash-verge-rev/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="clashverge"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
 
-        </div>
-
+            <article class="client-card v6-client-card v6-format-limited">
+              <div class="v6-client-cover"><img src="Pic/guide-art/profile-import.webp" alt="تصویر معرفی FlClash" loading="lazy"><span class="v6-client-platform">ANDROID · WINDOWS · MACOS · LINUX</span></div>
+              <div class="client-icon brand-icon"><i class="fas fa-shuffle"></i></div><div class="client-name">FlClash</div><div class="client-platform">📱 Android · 💻 Windows / macOS / Linux</div>
+              <div class="client-desc">کلاینت چندسکویی مبتنی بر Clash/Mihomo که واردکردن پروفایل از لینک و Schemeهای اختصاصی را پشتیبانی می‌کند.</div>
+              <div class="v6-client-tags"><span class="good">Subscription URL</span><span>Xray JSON / Share Links</span><span>Clash Profile</span></div>
+              <div class="v6-client-actions"><a href="https://github.com/concord-net/FlClash/releases" target="_blank" rel="noopener noreferrer" class="client-btn"><i class="fab fa-github"></i> دانلود رسمی</a><button type="button" class="client-btn client-guide-btn" data-guide="flclash"><i class="fas fa-book-open"></i> راهنما</button></div>
+            </article>
+          </div>
+          <div class="v6-retired-note"><i class="fas fa-circle-exclamation"></i><span><b>درباره NekoBox for Android:</b> مخزن رسمی آن در ۲۱ نوامبر ۲۰۲۶ آرشیو شده است؛ برای نصب جدید، گزینه‌های نگهداری‌شده مانند V2rayNG یا Hiddify را در اولویت بگذار.</span><a href="https://github.com/MatsuriDayo/NekoBoxForAndroid" target="_blank" rel="noopener noreferrer">وضعیت مخزن</a></div>
         </section>
 
 
@@ -2575,7 +2511,7 @@ body.v5-lock{overflow:hidden}
         <div class="external-brandline">
           <span class="external-mark"><i class="fas fa-satellite-dish"></i></span>
           <span class="external-eyebrow">SEPARATE WORKSPACE · OPT-IN SOURCES</span>
-          <span class="external-version">V5.3 / LAB</span>
+          <span class="external-version">V5.4 / LAB</span>
         </div>
         <div class="external-title-row">
           <div>
@@ -2660,7 +2596,7 @@ body.v5-lock{overflow:hidden}
           <option value="all">همه وضعیت‌ها</option><option value="available">قابل دریافت</option><option value="partial">دارای ردیف نامعتبر</option><option value="offline">قطع / خطا</option><option value="unknown">بررسی‌نشده</option><option value="disabled">غیرفعال</option>
         </select>
         <select id="externalCategoryFilter" aria-label="فیلتر نوع منبع">
-          <option value="all">همه گروه‌ها</option><option value="github">GitHub</option><option value="workers">Workers</option>
+          <option value="all">همه گروه‌ها</option><option value="github">GitHub</option><option value="workers">Workers</option><option value="telegram">لینک‌های افزوده‌شده از تلگرام</option>
         </select>
         <button type="button" id="externalRefreshButton" class="external-refresh"><i class="fas fa-rotate"></i><span>بررسی دوباره گزارش</span></button>
       </div>
@@ -3933,5 +3869,6 @@ body.v5-lock{overflow:hidden}
   <script src="./assets/js/theme-controller.js" defer></script>
   <script src="./assets/js/external-sources.js" defer></script>
   <script src="./assets/js/config-history.js" defer></script>
+  <script src="./assets/js/guide-experience.js?v=6.0.0" defer></script>
 </body>
 </html>

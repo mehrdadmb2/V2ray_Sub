@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeFeed } from './fetch-external-sources.mjs';
+import { analyzeFeed, mergeExternalSources, publicDynamicSourceUrl } from './fetch-external-sources.mjs';
 
 const vmess = 'vmess://' + Buffer.from(JSON.stringify({ add: 'node.example.com', port: '443', ps: 'test' })).toString('base64');
 const goodVless = 'vless://00000000-0000-4000-8000-000000000001@edge.example.com:443?security=tls&type=ws#node';
@@ -54,3 +54,34 @@ test('does not accept unsupported or malformed lines', () => {
   assert.equal(result.detectedCount, 2);
 });
 
+
+
+test('merges safe Telegram-managed D1 sources without exposing them in the fixed manifest', () => {
+  const sources = mergeExternalSources(
+    [{ id: 'fixed-one', name: 'Fixed', url: 'https://feed.example.org/mix.txt' }],
+    [
+      { id: 'tg_12345678_abcd', name: 'Telegram feed', url: 'https://provider.example.net/sub?token=hidden', provider: 'Telegram', category: 'telegram' },
+      { id: 'tg_bad', name: 'Bad id', url: 'https://provider.example.net/bad' },
+      { id: 'tg_12345678_abcd', name: 'Duplicate id', url: 'https://provider.example.net/other' },
+      { id: 'tg_87654321_abcd', name: 'Unsafe', url: 'https://127.0.0.1/private' },
+    ],
+  );
+  assert.equal(sources.length, 2);
+  assert.equal(sources[1].category, 'telegram');
+  assert.match(sources[1].url, /token=hidden/);
+});
+
+test('drops private network destinations from dynamic source URLs', () => {
+  const sources = mergeExternalSources([], [
+    { id: 'tg_12345678_abcd', name: 'Private', url: 'https://172.16.0.1/sub' },
+  ]);
+  assert.equal(sources.length, 0);
+});
+
+
+test('public Telegram source URLs reveal only the origin, not path or query tokens', () => {
+  const publicUrl = publicDynamicSourceUrl('https://provider.example.net/sub/private-token?access_token=secret-value');
+  assert.equal(publicUrl, 'https://provider.example.net/[redacted]');
+  assert.equal(publicUrl.includes('private-token'), false);
+  assert.equal(publicUrl.includes('secret-value'), false);
+});

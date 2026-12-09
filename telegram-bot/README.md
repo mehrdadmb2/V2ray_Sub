@@ -50,18 +50,18 @@ This upgrade targets the currently deployed `@V2raySubRadarBot` and the existing
 The existing GitHub Action is still the source of update signals; no Cloudflare Worker Cron trigger is required. GitHub Actions also has a 10-minute scheduled queue-recovery run for pending Telegram uploads. Its current path filter watches `Mix.txt`. When Mix changes, the Worker broadcasts the Mix update and Mix file only. Irancell/MCI remain accessible through `/irancell`, `/mci`, and `/files` for manual download.
 
 
-## v5.1 — isolated external sources and visual guide
+## v5.1 — historical guide and isolated external sources
 
-- `/guide` sends a four-step illustrated GitHub Pages guide: open the site, copy the main subscription, enter the separate External workspace, and import a link in a client. The inline keyboard opens the same guide.
-- `/npvguide` sends the five existing NPV Tunnel screenshots for users who need app-specific import steps.
+- In v5.1, `/guide` opened the four-step GitHub Pages walkthrough. In v5.4 this behavior moved to `/siteguide`; `/guide` now opens the eight-client selector.
+- `/npvguide` still sends the five existing NPV Tunnel screenshots. v5.4 adds the V2rayNG screenshot guide and illustrated textual guides for the other supported clients.
 - Every normal Mix update includes the direct link to the current primary subscription in its update details.
 - Two optional commands are intentionally kept out of `/start`, `/help`, the regular inline keyboard and BotFather's command menu:
   - `/external` — show the separate third-party source report and openable links only after a user explicitly asks.
   - `/externalmix` — send the separately generated `External.txt` bundle, if it contains valid configurations.
-- External source checks are performed by the repository workflow. They never modify `Mix.txt`, do not trigger the normal Mix broadcast and do not require a D1 migration.
-- The collector workflow reads `data/external-sources.json` and writes `External-raw.txt`, `data/external-raw-index.json`, and the source status report. A second workflow, triggered by `workflow_run`, renames and indexes the feed into `External.txt` and `data/external-processed.json`. The two workflows are isolated from the main Mix notification pipeline.
+- External source checks are performed by the repository workflow. They never modify `Mix.txt` and do not trigger the normal Mix broadcast. v5.4 adds Migration 005 for Telegram-managed sources.
+- The collector workflow reads `data/external-sources.json` plus authenticated D1-managed Telegram sources and writes `External-raw.txt`, `data/external-raw-index.json`, and the source status report. A second workflow, triggered by `workflow_run`, renames and indexes the feed into `External.txt` and `data/external-processed.json`. The two workflows are isolated from the main Mix notification pipeline.
 
-After deploying `src/index.js`, refresh Telegram's command list using the existing authenticated setup endpoint (`POST /admin/setup`). Do not change the existing D1 ID or redeploy any other Worker settings from a placeholder template.
+After deploying `src/index.js`, refresh Telegram's command list using the existing authenticated setup endpoint (`POST /admin/setup`). Use `/externaladd` and `/externalremove <source_id>` privately as an allowlisted admin; these two admin commands intentionally stay out of the public BotFather menu. Do not change the existing D1 ID or redeploy any other Worker settings from a placeholder template.
 
 
 ## External Lab (on-demand)
@@ -74,7 +74,7 @@ After deploying `src/index.js`, refresh Telegram's command list using the existi
 - Read `CHANGELOG_v5_2.md` for the current release details.
 - The External collector and renamer are separate workflows; the renamer follows the collector through `workflow_run`.
 - The final `External.txt` is renamed and de-duplicated; `External-raw.txt` is retained separately for audit/reprocessing.
-- See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA.md` for setup, filtering and deployment instructions.
+- See `EXTERNAL_LAB_FA.md` and the root `README_UPGRADE_FA_V5_4.md` for setup, filtering and deployment instructions.
 - Preserve the deployed `wrangler.toml` and its real D1 ID.
 
 
@@ -103,9 +103,32 @@ npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_c
 4. Merge the three `CONFIG_UPLOAD_*` variables from this sample `wrangler.toml` into the deployed Worker config. Preserve the real D1 `database_id`; this repository ZIP contains a placeholder value.
 5. Deploy and refresh Telegram's command list through the existing authenticated `POST /admin/setup` endpoint.
 
-Full PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA.md`.
+Full PowerShell deployment and troubleshooting steps are in the root `README_UPGRADE_FA_V5_4.md`.
 
 
 ### پایداری صف آپلود در نسخه 5.3
 
 Workflow مرکزی همهٔ آپلودهای `queued` و `processing` را از Endpoint داخلی صف D1 بازیابی می‌کند؛ یک Sweep زمان‌بندی‌شدهٔ ۱۰ دقیقه‌ای نیز برای بازیابی رویدادهای ازدست‌رفته در نظر گرفته شده است. در هر اجرا حداکثر ۱۰۰ مورد دریافت می‌شود. محتوای خام هرگز Commit نمی‌شود.
+
+
+## v5.4 — Client Guides & Telegram-managed External Subscriptions
+
+### Guide menu
+
+`/guide` opens the client selector. It contains V2rayNG, v2rayN, Hiddify, NPV Tunnel, V2Box, Streisand, Clash Verge Rev and FlClash. `/siteguide` retains the GitHub Pages visual walkthrough, and `/npvguide` remains available for compatibility. The Telegram bot sends the available real screenshots for V2rayNG and NPV Tunnel; other clients receive a labelled concept illustration plus complete step text and the official download link.
+
+### Add an external subscription
+
+Only an allowlisted Telegram admin in a private chat can add or remove a source. Send `/externaladd`, then send one direct HTTPS URL by itself (or prefix it with a label, such as `My source: https://provider.example/sub`). The Worker probes the response and registers the source only when it finds supported V2Ray URI lines or a Base64-encoded URI feed. HTML pages, private/local hosts, IP-literal hosts, plain websites and unsupported Clash YAML are rejected.
+
+New sources are stored in D1 (`external_subscriptions`) and fetched by the external-source GitHub Actions workflow through the authenticated endpoint `/internal/external-subscriptions`. The URL list is written to a runner temporary file only; it is not added to the public repository. `data/external-sources-status.json` exposes only the origin with a redacted path for Telegram-managed sources. Their parsed configurations go to the separate `External-raw.txt` / `External.txt` pipeline and never modify `Mix.txt`.
+
+Commands:
+
+- `/external` — view the external source report.
+- `/externaladd` — show instructions to register a source.
+- `/externalremove <source_id>` — delete a Telegram-managed source; copy its `tg_...` ID from `/external`.
+
+### Migration and deployment
+
+Apply `database/upgrade_005_external_subscriptions.sql` to the existing D1 database after the earlier migrations. Keep the current database ID and Worker name. Existing Secrets are retained; the external collector workflow also needs the GitHub repository secrets `V2RAY_RADAR_WORKER_URL` and `ADMIN_KEY`. The Worker needs `GITHUB_WRITE_TOKEN` (or its existing `GITHUB_TOKEN` fallback) with repository dispatch permission. Deploy with Wrangler after syntax/tests pass. See [`../README_UPGRADE_FA_V5_4.md`](../README_UPGRADE_FA_V5_4.md).

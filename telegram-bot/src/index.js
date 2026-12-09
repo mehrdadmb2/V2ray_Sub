@@ -14,7 +14,7 @@
 const APP = {
   name: 'V2ray Sub Radar',
   username: '@V2raySubRadarBot',
-  version: '5.3.0',
+  version: '5.4.0',
   siteUrl: 'https://mehrdadmb2.github.io/V2ray_Sub/',
   subscriptionUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt',
   externalStatusUrl: 'https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/data/external-sources-status.json',
@@ -99,8 +99,9 @@ const COMMANDS = [
   { command: 'countries', description: '🌍 آمار کشورها + فیلتر' },
   { command: 'protocols', description: '🔌 آمار پروتکل‌ها + فیلتر' },
   { command: 'files', description: '📦 دریافت هر ۳ فایل' },
-  { command: 'guide', description: '🖼 راهنمای تصویری GitHub Pages' },
-  { command: 'npvguide', description: '📲 آموزش افزودن اشتراک در NPV Tunnel' },
+  { command: 'guide', description: '📘 انتخاب راهنمای کلاینت‌ها' },
+  { command: 'siteguide', description: '🖼 راهنمای تصویری GitHub Pages' },
+  { command: 'npvguide', description: '📲 آموزش NPV Tunnel' },
   { command: 'mix', description: '🚀 دریافت Mix.txt' },
   { command: 'irancell', description: '📱 دریافت Irancell.txt' },
   { command: 'mci', description: '📡 دریافت Mci.txt' },
@@ -564,8 +565,8 @@ function mainKeyboard() {
         { text: '🛠 راهنما', callback_data: 'help' },
       ],
       [
-        { text: '🖼 راهنمای سایت', callback_data: 'guide' },
-        { text: '📲 آموزش NPV Tunnel', callback_data: 'npvguide' },
+        { text: '📘 انتخاب راهنمای کلاینت', callback_data: 'guide' },
+        { text: '🌐 راهنمای سایت', callback_data: 'siteguide' },
       ],
       [
         { text: '📦 فایل‌های Subscription', callback_data: 'files' },
@@ -1733,6 +1734,7 @@ function externalMenuKeyboard() {
         { text: '🌍 انتخاب کشور', callback_data: 'ext:country' },
       ],
       [{ text: '🌐 فضای متفرقه در GitHub Pages', url: APP.siteUrl }],
+      [{ text: '➕ نحوه افزودن لینک جدید', callback_data: 'ext:add' }],
     ],
   };
 }
@@ -1771,9 +1773,13 @@ async function replyExternalSources(env, chatId) {
     const count = source.validConfigCount == null ? '—' : formatNumber(source.validConfigCount);
     const processedCount = source.processedConfigCount == null ? '—' : formatNumber(source.processedConfigCount);
     const url = safeExternalLink(source.url);
-    const link = url ? ` · <a href="${escapeHtml(url)}">منبع</a>` : '';
+    const isTelegramManaged = String(source.id || '').startsWith('tg_') || source.category === 'telegram';
+    const link = isTelegramManaged && url
+      ? ` · 🔒 ${escapeHtml(new URL(url).hostname)} (مسیر محرمانه)`
+      : (url ? ` · <a href="${escapeHtml(url)}">منبع</a>` : '');
     const code = source.httpStatus ? ` · HTTP ${escapeHtml(source.httpStatus)}` : '';
-    return `${index + 1}. <b>${escapeHtml(source.name || source.id)}</b>\n${statusLabel[source.health] || statusLabel.unknown} · URI معتبر <code>${count}</code> · در خروجی نهایی <code>${processedCount}</code>${code}${link}`;
+    const customId = isTelegramManaged ? `\n🆔 <code>${escapeHtml(source.id)}</code> · مدیریت: <code>/externalremove ${escapeHtml(source.id)}</code>` : '';
+    return `${index + 1}. <b>${escapeHtml(source.name || source.id)}</b>\n${statusLabel[source.health] || statusLabel.unknown} · URI معتبر <code>${count}</code> · در خروجی نهایی <code>${processedCount}</code>${code}${link}${customId}`;
   });
   const aggregateCount = Number(report.aggregate?.configCount || processed?.stats?.processedCount || 0);
   const protocolCount = Object.keys(processed?.stats?.protocols || {}).length;
@@ -1786,7 +1792,11 @@ async function replyExternalSources(env, chatId) {
 ⏱ آخرین پردازش: <code>${escapeHtml(formatTehran(processed?.generatedAt || report.aggregate?.processedAt || report.generatedAt))}</code>
 ${stale ? '⚠️ خروجی نهایی ممکن است از آخرین جمع‌آوری عقب باشد.' : '✅ خروجی خام و پردازش‌شده همگام هستند.'}</blockquote>`;
   const note = '<blockquote>این منابع مستقل از Mix اصلی هستند. وضعیت دریافت HTTP و اعتبار URI به معنی تست اتصال واقعی پروکسی نیست. این بخش فقط با دستور مستقیم باز می‌شود و وارد اعلان‌های معمولی نخواهد شد.</blockquote>';
-  await sendHtmlSections(env, chatId, [summary, rows.join('\n\n'), note], externalMenuKeyboard());
+  const sourcePages = [];
+  for (let index = 0; index < rows.length; index += 7) {
+    sourcePages.push(`<b>📚 فهرست منابع ${index + 1} تا ${Math.min(index + 7, rows.length)}</b>\n\n${rows.slice(index, index + 7).join('\n\n')}`);
+  }
+  await sendHtmlSections(env, chatId, [summary, ...(sourcePages.length ? sourcePages : ['هنوز منبعی ثبت نشده است.']), note], externalMenuKeyboard());
 }
 
 async function sendExternalPicker(env, chatId, kind) {
@@ -1951,6 +1961,170 @@ async function sendNpvGuide(env, chatId) {
   await sendGuideImages(env, chatId, images,
     `✅ <b>آموزش NPV Tunnel تمام شد.</b>\n\nلینک اشتراک اصلی Mix:\n<code>${escapeHtml(APP.subscriptionUrl)}</code>`,
   );
+}
+
+const TELEGRAM_CLIENT_GUIDES = {
+  v2rayng: {
+    title: 'V2rayNG · Android', platform: 'اندروید', art: 'Pic/guide-art/android-secure.jpg',
+    download: 'https://github.com/2dust/v2rayNG/releases',
+    steps: [
+      ['برنامه را باز کن', 'V2rayNG را اجرا کن و از منبع رسمی نصب بودن نسخه را بررسی کن.', 'Pic/Screenshot_2025-02-27-14-41-55-096_com.v2ray.ang-edit.jpg'],
+      ['Subscription را باز کن', 'وارد مدیریت گروه‌های Subscription شو.', 'Pic/Screenshot_2025-02-27-14-42-51-665_com.v2ray.ang-edit.jpg'],
+      ['گروه جدید بساز', 'گزینه افزودن Subscription را انتخاب کن.', 'Pic/Screenshot_2025-02-27-14-43-25-782_com.v2ray.ang-edit.jpg'],
+      ['لینک را وارد کن', 'URL اشتراک Mix را Paste کن و نام دلخواه بده.', 'Pic/Screenshot_2025-02-27-14-44-08-341_com.v2ray.ang-edit.jpg'],
+      ['Update را اجرا کن', 'گروه را ذخیره کن و Update Subscription را بزن.', 'Pic/Screenshot_2025-02-27-14-46-29-900_com.v2ray.ang-edit.jpg'],
+      ['سرور را انتخاب کن', 'بعد از دریافت لیست، Node مناسب را انتخاب و اتصال را فعال کن.', 'Pic/Screenshot_2025-02-27-14-46-54-915_com.v2ray.ang.jpg'],
+    ],
+    format: 'URIهای VLESS / VMess / Trojan / Shadowsocks و خروجی Base64 متداول',
+  },
+  v2rayn: {
+    title: 'v2rayN · Windows / Linux / macOS', platform: 'دسکتاپ', art: 'Pic/guide-art/desktop-suite.jpg',
+    download: 'https://github.com/2dust/v2rayN/releases',
+    steps: [
+      ['v2rayN را اجرا کن', 'نسخه متناسب با سیستم‌عامل و معماری دستگاه را از GitHub Releases بگیر.'],
+      ['Subscription Group را باز کن', 'از منوی اصلی وارد مدیریت گروه‌های اشتراک شو.'],
+      ['Add را بزن', 'یک گروه جدید بساز و نامی مثل V2ray_Sub Mix برای آن انتخاب کن.'],
+      ['URL را Paste کن', 'لینک Mix.txt را در فیلد URL وارد و ذخیره کن.'],
+      ['Update Subscription', 'از منوی گروه، Update/Refresh را اجرا کن و منتظر دریافت بمان.'],
+      ['Node را فعال کن', 'یک Node انتخاب و سپس System Proxy یا TUN را آگاهانه روشن کن.'],
+    ],
+    format: 'V2Ray share links / Base64 subscription؛ مناسب خروجی Mix این پروژه',
+  },
+  hiddify: {
+    title: 'Hiddify · Android / iOS / Desktop', platform: 'چندسکویی', art: 'Pic/guide-art/cross-platform.jpg',
+    download: 'https://github.com/hiddify/hiddify-app/releases',
+    steps: [
+      ['Hiddify را نصب کن', 'نسخه Android، iOS یا Desktop را از صفحه رسمی بگیر.'],
+      ['افزودن پروفایل', 'در صفحه اصلی روی Add Profile یا علامت + بزن.'],
+      ['لینک Subscription', 'URL اشتراک Mix را Paste کن یا از Clipboard استفاده کن.'],
+      ['Import / Update', 'پروفایل را ذخیره و برای دریافت Nodes بروزرسانی کن.'],
+      ['انتخاب سرور', 'یک سرور را انتخاب و Connect را بزن.'],
+    ],
+    format: 'V2Ray plain links / Base64 و فرمت‌های متداول Clash / sing-box',
+  },
+  npv: {
+    title: 'NPV Tunnel · iPhone / iPad', platform: 'iOS / iPadOS', art: 'Pic/guide-art/apple-devices.jpg',
+    download: 'https://apps.apple.com/us/app/npv-tunnel/id1629465476',
+    downloads: [
+      { label: 'NPV Tunnel · App Store', url: 'https://apps.apple.com/us/app/npv-tunnel/id1629465476' },
+      { label: 'NapsternetV · Google Play', url: 'https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv' },
+    ],
+    steps: [
+      ['ورود به Config', 'NPV Tunnel را باز کن و از نوار پایین وارد Config شو.', 'Pic/NPV tunnel/1.jpg'],
+      ['دکمه +', 'برای افزودن ورودی جدید روی + بزن.', 'Pic/NPV tunnel/2.jpg'],
+      ['Add Subscription', 'گزینه افزودن Subscription را انتخاب کن.', 'Pic/NPV tunnel/3.jpg'],
+      ['وارد کردن URL', 'نام دلخواه و لینک اشتراک را وارد و ذخیره کن.', 'Pic/NPV tunnel/4.jpg'],
+      ['Refresh و Ping', 'اشتراک را بروزرسانی و یک سرور مناسب انتخاب کن.', 'Pic/NPV tunnel/5.jpg'],
+    ],
+    format: 'Subscriptionهای سازگار و URIهای VLESS / VMess / Trojan / Shadowsocks؛ Android با نام NapsternetV',
+  },
+  v2box: {
+    title: 'V2Box · Android / iPhone / iPad', platform: 'Android / iOS / iPadOS', art: 'Pic/guide-art/profile-import.jpg',
+    download: 'https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box',
+    downloads: [
+      { label: 'V2Box · Google Play', url: 'https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box' },
+      { label: 'V2Box · App Store', url: 'https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690' },
+    ],
+    steps: [
+      ['V2Box را باز کن', 'برنامه را اجرا و بخش Profile یا Subscription را پیدا کن.'],
+      ['افزودن Profile', 'روی + یا Add Profile بزن.'],
+      ['نوع ورودی', 'در صورت وجود، Subscription / URL را انتخاب کن؛ برای یک سرور تکی از Import Link استفاده کن.'],
+      ['Paste و ذخیره', 'لینک سازگار را وارد و Profile را ذخیره کن.'],
+      ['Sync و اتصال', 'پروفایل را Refresh کن، Node را انتخاب و اتصال را فعال کن.'],
+    ],
+    format: 'V2Ray share links و Custom JSON / Subscriptionهای سازگار با نسخه برنامه',
+  },
+  streisand: {
+    title: 'Streisand · iPhone / iPad', platform: 'iOS / iPadOS', art: 'Pic/guide-art/apple-devices.jpg',
+    download: 'https://apps.apple.com/us/app/streisand/id6450534064',
+    steps: [
+      ['نصب از App Store', 'Streisand را نصب و اجرا کن.'],
+      ['Add / Import', 'روی + یا گزینه افزودن کانفیگ بزن.'],
+      ['نوع ورودی', 'در نسخه موجود Link، Clipboard یا QR را انتخاب کن.'],
+      ['وارد کردن کانفیگ', 'لینک سازگار را وارد کن؛ در صورت عدم پذیرش Subscription، یک URI تکی یا QR را تست کن.'],
+      ['انتخاب و اتصال', 'پروفایل اضافه‌شده را فعال کن.'],
+    ],
+    format: 'VLESS Reality / VMess / Trojan / Shadowsocks / Hysteria / WireGuard؛ فرمت اشتراک را بررسی کن',
+  },
+  clashverge: {
+    title: 'Clash Verge Rev · Desktop', platform: 'Windows / macOS / Linux', art: 'Pic/guide-art/network-lab.jpg',
+    download: 'https://github.com/clash-verge-rev/clash-verge-rev/releases',
+    steps: [
+      ['برنامه را اجرا کن', 'نسخه دسکتاپ را از Release رسمی دریافت کن.'],
+      ['Profiles را باز کن', 'در بخش Profiles گزینه Add / New Profile را انتخاب کن.'],
+      ['Remote Profile', 'URL پروفایل Clash/Mihomo با قالب YAML را وارد کن.'],
+      ['Fetch / Update', 'پروفایل را دریافت و معتبر بودن YAML را بررسی کن.'],
+      ['انتخاب گروه', 'Proxy Group یا Node را انتخاب؛ سپس System Proxy/TUN را تنظیم کن.'],
+    ],
+    format: 'فقط پروفایل سازگار با Clash/Mihomo YAML؛ Mix.txt خام این پروژه مستقیماً سازگار نیست.',
+  },
+  flclash: {
+    title: 'FlClash · Cross-platform', platform: 'Android / Windows / macOS / Linux', art: 'Pic/guide-art/profile-import.jpg',
+    download: 'https://github.com/concord-net/FlClash/releases',
+    steps: [
+      ['FlClash را نصب کن', 'نسخه سیستم‌عامل را از Release رسمی بگیر.'],
+      ['Profiles را باز کن', 'بخش پروفایل‌ها و گزینه افزودن را انتخاب کن.'],
+      ['لینک پروفایل', 'Subscription URL، فایل Xray JSON یا Share Link سازگار را وارد کن؛ در صورت خطای parser از خروجی متناسب با نسخه استفاده کن.'],
+      ['Import / Update', 'پروفایل را ذخیره و بروزرسانی کن.'],
+      ['انتخاب Node', 'Proxy Group یا Node را انتخاب و اتصال را فعال کن.'],
+    ],
+    format: 'Subscription URL / Xray JSON / Share Link و پروفایل‌های Clash؛ سازگاری Feed Mix را با نسخه نصب‌شده آزمایش کن.',
+  },
+};
+
+function guideMenuKeyboard() {
+  const ids = [
+    ['v2rayng', 'v2rayn'], ['hiddify', 'npv'], ['v2box', 'streisand'], ['clashverge', 'flclash'],
+  ];
+  const labels = {
+    v2rayng: '🤖 V2rayNG', v2rayn: '💻 v2rayN', hiddify: '🌐 Hiddify', npv: '🍎 NPV Tunnel',
+    v2box: '📦 V2Box', streisand: '🧭 Streisand', clashverge: '🧩 Clash Verge', flclash: '🔀 FlClash',
+  };
+  return { inline_keyboard: [
+    ...ids.map(row => row.map(id => ({ text: labels[id], callback_data: `guide:${id}` }))),
+    [{ text: '🌐 راهنمای تصویری سایت', callback_data: 'siteguide' }],
+  ] };
+}
+
+async function sendGuideMenu(env, chatId) {
+  return sendHtmlMessage(env, chatId,
+    `<b>📘 مرکز راهنمای کلاینت‌ها</b>\n\nبرنامه مورد استفاده‌ات را انتخاب کن تا راهنمای مرحله‌ای، لینک دانلود رسمی و نکته سازگاری فرمت Subscription را دریافت کنی.\n\n⚠️ Clash Verge Rev به پروفایل Clash/Mihomo YAML نیاز دارد. FlClash ورودی Subscription URL و Xray JSON/Share Link هم دارد؛ سازگاری Feed Mix را با نسخه نصب‌شده تست کن.`,
+    guideMenuKeyboard());
+}
+
+async function sendClientGuide(env, chatId, key) {
+  const guide = TELEGRAM_CLIENT_GUIDES[key];
+  if (!guide) return sendGuideMenu(env, chatId);
+  const photo = `https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/${guide.art.split('/').map(encodeURIComponent).join('/')}`;
+  if (guide.steps.some(step => step[2])) {
+    const images = guide.steps.filter(step => step[2]).map(step => ({ path: step[2], title: step[0], description: step[1] }));
+    const guideDownloads = (guide.downloads || [{ label: 'دانلود از منبع رسمی', url: guide.download }])
+      .map(item => `🌐 <a href="${escapeHtml(item.url)}">${escapeHtml(item.label)}</a>`).join('\n');
+    await sendGuideImages(env, chatId, images,
+      `✅ <b>${escapeHtml(guide.title)} · مراحل تصویری</b>\n\n<b>فرمت:</b> ${escapeHtml(guide.format)}\n${guideDownloads}\n\nلینک اصلی Mix:\n<code>${escapeHtml(APP.subscriptionUrl)}</code>`,
+    );
+    if (guide.steps.length > images.length) {
+      const remaining = guide.steps.filter(step => !step[2]).map((step, index) => `${index + 1}. <b>${escapeHtml(step[0])}</b>\n${escapeHtml(step[1])}`).join('\n\n');
+      await sendHtmlMessage(env, chatId, remaining, guideMenuKeyboard());
+    }
+    return;
+  }
+  try {
+    await sendTelegram(env, 'sendPhoto', {
+      chat_id: String(chatId), photo,
+      caption: `🎨 <b>تصویر معرفی ${escapeHtml(guide.title)}</b>\nاین تصویر مفهومی است، نه اسکرین‌شات واقعی رابط برنامه.`,
+      parse_mode: 'HTML',
+    });
+  } catch (error) {
+    console.warn('guide artwork could not be delivered:', error?.message || error);
+  }
+  const sections = guide.steps.map((step, index) => `${index + 1}. <b>${escapeHtml(step[0])}</b>\n${escapeHtml(step[1])}`).join('\n\n');
+  const downloads = (guide.downloads || [{ label: 'دانلود رسمی برنامه', url: guide.download }])
+    .map(item => `🌐 <a href="${escapeHtml(item.url)}">${escapeHtml(item.label)}</a>`).join('\n');
+  await sendHtmlSections(env, chatId, [
+    `<blockquote>📘 <b>${escapeHtml(guide.title)}</b>\n🧭 ${escapeHtml(guide.platform)}\n\n<b>مراحل راه‌اندازی</b>\n${sections}</blockquote>`,
+    `<blockquote>🧩 <b>سازگاری فرمت</b>\n${escapeHtml(guide.format)}</blockquote>\n${downloads}\n🔗 لینک Mix این پروژه:\n<code>${escapeHtml(APP.subscriptionUrl)}</code>`,
+  ], guideMenuKeyboard());
 }
 
 async function fetchConfigHistory(env) {
@@ -2180,6 +2354,192 @@ async function handleIncomingConfigUpload(env, message, request, options = {}) {
   }
 }
 
+function safeIncomingSubscriptionUrl(rawValue) {
+  let url;
+  try { url = new URL(String(rawValue || '').trim()); }
+  catch { throw new Error('آدرس ارسالی معتبر نیست.'); }
+  if (url.protocol !== 'https:') throw new Error('برای افزودن منبع متفرقه فقط لینک HTTPS پذیرفته می‌شود.');
+  if (url.username || url.password) throw new Error('لینک دارای نام کاربری یا رمز داخل URL پذیرفته نمی‌شود.');
+  if (url.href.length > 2048) throw new Error('طول لینک بیش از حد مجاز است.');
+  const host = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const ipLiteral = /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host) || host.includes(':');
+  if (ipLiteral || !host.includes('.') || host === 'localhost' || host.endsWith('.localhost')
+      || host.endsWith('.local') || host.endsWith('.internal') || host.endsWith('.test')
+      || host.endsWith('.lan') || host.endsWith('.home.arpa')) {
+    throw new Error('دامنه‌های محلی، IP مستقیم و آدرس‌های خصوصی به دلایل امنیتی مجاز نیستند.');
+  }
+  url.hash = '';
+  return url;
+}
+
+function isDisallowedSubscriptionAddress(address) {
+  const value = String(address || '').toLowerCase().replace(/^\[|\]$/g, '');
+  if (value.includes(':')) {
+    return value === '::' || value === '::1' || value.startsWith('fc') || value.startsWith('fd')
+      || value.startsWith('fe80:') || value.startsWith('ff') || value.startsWith('2001:db8:') || value.startsWith('::ffff:');
+  }
+  const parts = value.split('.').map(Number);
+  if (parts.length !== 4 || parts.some(part => !Number.isInteger(part) || part < 0 || part > 255)) return true;
+  const [a, b] = parts;
+  const c = parts[2];
+  return a === 0 || a === 10 || a === 127 || (a === 169 && b === 254)
+    || (a === 172 && b >= 16 && b <= 31) || (a === 192 && (b === 0 || b === 168))
+    || (a === 100 && b >= 64 && b <= 127) || (a === 198 && (b === 18 || b === 19 || b === 51))
+    || (a === 203 && b === 0 && c === 113) || a >= 224;
+}
+
+async function assertPublicSubscriptionHost(hostname) {
+  const query = async type => {
+    const endpoint = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(hostname)}&type=${type}`;
+    const response = await fetchWithTimeout(endpoint, { headers: { accept: 'application/dns-json' } }, 4000);
+    if (!response.ok) throw new Error('بررسی DNS امن برای این دامنه در دسترس نیست.');
+    return response.json();
+  };
+  const answers = await Promise.all([query('A'), query('AAAA')]);
+  const addresses = answers.flatMap(result => (Array.isArray(result?.Answer) ? result.Answer : [])
+    .filter(answer => answer.type === 1 || answer.type === 28).map(answer => answer.data));
+  if (!addresses.length) throw new Error('دامنه به IP عمومی قابل‌دسترسی Resolve نشد.');
+  if (addresses.some(isDisallowedSubscriptionAddress)) throw new Error('دامنه به IP خصوصی یا داخلی Resolve می‌شود و پذیرفته نیست.');
+}
+
+async function probeExternalSubscription(urlValue) {
+  let url = safeIncomingSubscriptionUrl(urlValue);
+  let response = null;
+  const verifiedHosts = new Set();
+  for (let hop = 0; hop <= 2; hop += 1) {
+    safeIncomingSubscriptionUrl(url.toString());
+    if (!verifiedHosts.has(url.hostname)) {
+      await assertPublicSubscriptionHost(url.hostname);
+      verifiedHosts.add(url.hostname);
+    }
+    response = await fetchWithTimeout(url.toString(), {
+      method: 'GET', redirect: 'manual',
+      headers: {
+        accept: 'text/plain, application/octet-stream, */*',
+        'cache-control': 'no-cache, no-store',
+        'user-agent': `${APP.name}/${APP.version} External Subscription Validator`,
+      },
+    }, 9000);
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get('location');
+      if (!location || hop === 2) throw new Error('مسیر Redirect بیش از ۲ مرحله است و برای ایمنی پذیرفته نمی‌شود.');
+      await response.body?.cancel().catch(() => {});
+      url = safeIncomingSubscriptionUrl(new URL(location, url).toString());
+      continue;
+    }
+    break;
+  }
+  if (!response?.ok) throw new Error(`دریافت لینک ناموفق بود (HTTP ${response?.status || 'network error'}).`);
+  const contentType = String(response.headers.get('content-type') || '').toLowerCase();
+  if (contentType.includes('text/html')) throw new Error('این لینک یک صفحه HTML است، نه خروجی Subscription. لینک مستقیم فایل اشتراک را ارسال کن.');
+  const bounded = await readTextLimited(response, 1_500_000);
+  if (bounded.tooLarge) throw new Error('حجم پاسخ منبع بیشتر از ۱٫۵ مگابایت است.');
+  const configs = extractConfigLines(bounded.text).filter(isConfigCandidate);
+  if (!configs.length) throw new Error('در پاسخ لینک، URI قابل‌شناسایی V2Ray پیدا نشد. لینک‌های YAML کلش یا صفحه وب فعلاً در این پردازشگر پشتیبانی نمی‌شوند.');
+  return { url: url.toString(), configCount: configs.length };
+}
+
+function sourceNameFromMessage(messageText, url) {
+  const prefix = String(messageText || '').slice(0, String(messageText || '').indexOf(url)).trim();
+  const name = prefix.replace(/^[\s\-–—:：|]+|[\s\-–—:：|]+$/g, '').replace(/^(?:name|نام|عنوان)\s*[:：=\-]\s*/i, '').trim();
+  if (name && name.length <= 64 && !/^https?:\/\//i.test(name)) return name.replace(/[<>\r\n]/g, ' ').slice(0, 64);
+  const parsed = new URL(url);
+  return parsed.hostname.slice(0, 64);
+}
+
+async function dispatchExternalSubscriptionCheck(env, sourceId = '') {
+  const token = String(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN || '');
+  if (!token) throw new Error('GitHub write token is not configured in Worker.');
+  const owner = String(env.REPO_OWNER || 'mehrdadmb2');
+  const repo = String(env.REPO_NAME || 'V2ray_Sub');
+  const endpoint = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/dispatches`;
+  const response = await fetchWithTimeout(endpoint, {
+    method: 'POST',
+    headers: {
+      accept: 'application/vnd.github+json', authorization: `Bearer ${token}`,
+      'content-type': 'application/json', 'X-GitHub-Api-Version': APP.githubApiVersion,
+      'user-agent': `${APP.name}/${APP.version}`,
+    },
+    body: JSON.stringify({ event_type: 'external-subscription-queued', client_payload: { source_id: sourceId || null } }),
+  }, 8000);
+  if (response.status !== 204) {
+    const detail = (await response.text().catch(() => '')).slice(0, 180);
+    throw new Error(detail || `GitHub HTTP ${response.status}`);
+  }
+  return true;
+}
+
+async function handleIncomingExternalSubscription(env, message, rawText) {
+  const chatId = message.chat.id;
+  const userId = message.from?.id ?? chatId;
+  if (message.chat.type !== 'private' || !isTelegramAdmin(env, userId)) {
+    await sendHtmlMessage(env, chatId, '⛔ افزودن یا حذف منبع متفرقه فقط در چت خصوصی و برای مدیر ثبت‌شده مجاز است.', mainKeyboard());
+    return;
+  }
+  if (!env.DB) throw new Error('اتصال D1 برای ذخیره منابع متفرقه فعال نیست.');
+  const candidates = [...String(rawText || '').matchAll(/https:\/\/[^\s<>"']+/gi)].map(match => match[0].replace(/[),.;!?،؛]+$/g, ''));
+  const unique = [...new Set(candidates)];
+  if (unique.length !== 1) throw new Error('در هر پیام فقط یک لینک HTTPS ارسال کن؛ برای لینک دیگر پیام جدا بفرست.');
+  const safeUrl = safeIncomingSubscriptionUrl(unique[0]).toString();
+  const urlHash = await sha256Hex(safeUrl.toLowerCase());
+  const existing = await env.DB.prepare('SELECT source_id, name FROM external_subscriptions WHERE url_sha256 = ?1 LIMIT 1').bind(urlHash).first();
+  if (existing) {
+    await sendHtmlMessage(env, chatId, `ℹ️ این منبع قبلاً ثبت شده است.\\n<b>${escapeHtml(existing.name)}</b>\\n🆔 <code>${escapeHtml(existing.source_id)}</code>`, externalMenuKeyboard());
+    return;
+  }
+  const count = await env.DB.prepare('SELECT COUNT(*) AS count FROM external_subscriptions WHERE enabled = 1').first();
+  if (Number(count?.count || 0) >= 80) throw new Error('حداکثر ۸۰ منبع تلگرامی فعال مجاز است. ابتدا یک منبع قدیمی را حذف کن.');
+  const recentAdds = await env.DB.prepare(`SELECT COUNT(*) AS count FROM external_subscriptions
+    WHERE created_by = ?1 AND created_at >= strftime('%Y-%m-%dT%H:%M:%fZ', 'now', '-15 minutes')`).bind(String(userId)).first();
+  if (Number(recentAdds?.count || 0) >= 10) throw new Error('برای هر مدیر حداکثر ۱۰ منبع در ۱۵ دقیقه پذیرفته می‌شود. کمی بعد دوباره تلاش کن.');
+  const probe = await probeExternalSubscription(safeUrl);
+  const sourceId = `tg_${Date.now()}_${crypto.randomUUID().replace(/-/g, '').slice(0, 10)}`;
+  const name = sourceNameFromMessage(rawText, safeUrl);
+  const timestamp = nowIso();
+  const insertResult = await env.DB.prepare(`INSERT INTO external_subscriptions(
+    source_id, name, url, url_sha256, provider, category, enabled, created_by, created_by_chat, created_at, updated_at
+  ) VALUES (?1, ?2, ?3, ?4, 'Telegram', 'telegram', 1, ?5, ?6, ?7, ?7)
+  ON CONFLICT(url_sha256) DO NOTHING`)
+    .bind(sourceId, name, safeUrl, urlHash, String(userId), String(chatId), timestamp).run();
+  if (Number(insertResult?.meta?.changes || 0) === 0) {
+    const duplicate = await env.DB.prepare('SELECT source_id, name FROM external_subscriptions WHERE url_sha256 = ?1 LIMIT 1').bind(urlHash).first();
+    return sendHtmlMessage(env, chatId, `ℹ️ این منبع هم‌زمان توسط درخواست دیگری ثبت شد.\n<b>${escapeHtml(duplicate?.name || name)}</b>\n🆔 <code>${escapeHtml(duplicate?.source_id || '')}</code>`, externalMenuKeyboard());
+  }
+  let dispatched = false;
+  let dispatchError = '';
+  try { dispatched = await dispatchExternalSubscriptionCheck(env, sourceId); }
+  catch (error) { dispatchError = String(error?.message || error).slice(0, 180); }
+  const queueText = dispatched
+    ? '🚀 Workflow جمع‌آوری منابع متفرقه فوراً فراخوانی شد.'
+    : `⏳ لینک در D1 ذخیره شد؛ اجرای فوری GitHub Actions ناموفق بود و در نوبت زمان‌بندی‌شده بررسی می‌شود. ${escapeHtml(dispatchError)}`;
+  await sendHtmlMessage(env, chatId,
+    `<blockquote>✅ <b>Subscription جدید شناسایی و ثبت شد</b>\\n🏷 نام: <b>${escapeHtml(name)}</b>\\n🆔 شناسه: <code>${escapeHtml(sourceId)}</code>\\n🔎 URIهای اولیه شناسایی‌شده: <code>${formatNumber(probe.configCount)}</code>\\n📂 دسته: Telegram / منابع متفرقه\\n${queueText}</blockquote>\\nاین لینک به Mix اصلی اضافه نمی‌شود؛ خروجی آن فقط در External Lab و فایل External.txt قرار می‌گیرد. برای مشاهده وضعیت /external و برای حذف /externalremove <code>${escapeHtml(sourceId)}</code> را استفاده کن.`,
+    externalMenuKeyboard());
+}
+
+async function removeExternalSubscription(env, chatId, userId, sourceId) {
+  if (!isTelegramAdmin(env, userId)) return sendHtmlMessage(env, chatId, '⛔ فقط مدیر ثبت‌شده اجازه حذف منبع را دارد.', externalMenuKeyboard());
+  const id = String(sourceId || '').trim();
+  if (!/^tg_[a-zA-Z0-9_-]{8,90}$/.test(id)) return sendHtmlMessage(env, chatId, '⚠️ شناسه معتبر نیست. در گزارش /external شناسه منبع تلگرامی را کپی کن.', externalMenuKeyboard());
+  const row = await env.DB.prepare('SELECT name FROM external_subscriptions WHERE source_id = ?1').bind(id).first();
+  if (!row) return sendHtmlMessage(env, chatId, 'منبعی با این شناسه پیدا نشد یا قبلاً حذف شده است.', externalMenuKeyboard());
+  await env.DB.prepare('DELETE FROM external_subscriptions WHERE source_id = ?1').bind(id).run();
+  let dispatchNotice = 'در بروزرسانی بعدی از فهرست جمع‌آوری حذف خواهد شد.';
+  try { await dispatchExternalSubscriptionCheck(env); dispatchNotice = 'Workflow برای بازسازی فهرست و خروجی فراخوانی شد.'; }
+  catch (error) { console.warn('external source removal dispatch failed:', error?.message || error); }
+  return sendHtmlMessage(env, chatId, `🗑 <b>منبع متفرقه حذف شد</b>\\n🏷 ${escapeHtml(row.name)}\\n🆔 <code>${escapeHtml(id)}</code>\\n${escapeHtml(dispatchNotice)}\\n\\nMix اصلی و تاریخچه آن تغییری نکرده‌اند.`, externalMenuKeyboard());
+}
+
+async function handleInternalExternalSubscriptions(request, env) {
+  if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
+  if (!env.DB) return json({ ok: false, error: 'D1 binding is unavailable' }, 503);
+  const result = await env.DB.prepare(`
+    SELECT source_id AS id, name, url, provider, category, enabled, created_at
+    FROM external_subscriptions WHERE enabled = 1 ORDER BY created_at ASC LIMIT 80
+  `).all();
+  return json({ ok: true, generatedAt: nowIso(), sources: result.results || [] });
+}
+
 async function handleInternalConfigUploadQueue(request, env) {
   if (!env.ADMIN_KEY || !await timingSafeEqual(env.ADMIN_KEY, request.headers.get('X-Text-Queue-Key') || '')) return textResponse('forbidden', 403);
   if (!env.DB) return json({ ok: false, error: 'D1 binding is unavailable' }, 503);
@@ -2356,10 +2716,21 @@ async function handleCommand(env, message, rawCommand, fullText = '', request = 
       await sendAllFiles(env, chat.id);
       return;
     case '/guide':
+      await sendGuideMenu(env, chat.id);
+      return;
+    case '/siteguide':
       await sendVisualGuide(env, chat.id);
       return;
     case '/npvguide':
-      await sendNpvGuide(env, chat.id);
+      await sendClientGuide(env, chat.id, 'npv');
+      return;
+    case '/externaladd':
+      if (chat.type !== 'private' || !isTelegramAdmin(env, message.from?.id ?? chat.id)) return sendHtmlMessage(env, chat.id, '⛔ این قابلیت فقط برای مدیر در چت خصوصی فعال است.', mainKeyboard());
+      await sendHtmlMessage(env, chat.id, '➕ <b>افزودن Subscription متفرقه</b>\n\nیک لینک HTTPS مستقیم را به‌تنهایی ارسال کن. می‌توانی قبل از لینک نام دلخواه هم بنویسی، مانند: <code>منبع آزمایشی: https://example.com/sub</code>.\n\nربات پاسخ لینک را بررسی می‌کند؛ فقط فیدهایی که URIهای شناخته‌شده V2Ray داشته باشند ثبت می‌شوند. لینک‌های Clash YAML در این پردازشگر فعلاً قابل‌قبول نیستند. این منبع فقط به External Lab اضافه می‌شود و Mix اصلی را تغییر نمی‌دهد.', externalMenuKeyboard());
+      return;
+    case '/externalremove':
+      if (chat.type !== 'private' || !isTelegramAdmin(env, message.from?.id ?? chat.id)) return sendHtmlMessage(env, chat.id, '⛔ این قابلیت فقط برای مدیر در چت خصوصی فعال است.', mainKeyboard());
+      await removeExternalSubscription(env, chat.id, message.from?.id ?? chat.id, args);
       return;
     case '/external':
       await replyExternalSources(env, chat.id);
@@ -2434,13 +2805,16 @@ async function handleCallback(env, callback, request, ctx) {
   const data = String(callback.data || '');
   const origin = new URL(request.url).origin;
   if (data === 'ext:home') return replyExternalSources(env, chatId);
+  if (data === 'ext:add') return sendHtmlMessage(env, chatId, '➕ برای ثبت منبع، دستور /externaladd را بزن و سپس یک لینک HTTPS مستقیم را در چت خصوصی ارسال کن. فقط مدیران مجاز هستند.', externalMenuKeyboard());
   if (data === 'ext:all') return sendExternalMix(env, chatId);
   if (data === 'ext:protocol') return sendExternalPicker(env, chatId, 'protocol');
   if (data === 'ext:country') return sendExternalPicker(env, chatId, 'country');
   if (data.startsWith('extp|')) return sendExternalFiltered(env, chatId, { protocol: data.split('|')[1] });
   if (data.startsWith('extc|')) return sendExternalFiltered(env, chatId, { country: data.split('|')[1] });
-  if (data === 'guide') return sendVisualGuide(env, chatId);
-  if (data === 'npvguide') return sendNpvGuide(env, chatId);
+  if (data === 'guide') return sendGuideMenu(env, chatId);
+  if (data === 'siteguide') return sendVisualGuide(env, chatId);
+  if (data === 'npvguide') return sendClientGuide(env, chatId, 'npv');
+  if (data.startsWith('guide:')) return sendClientGuide(env, chatId, data.slice('guide:'.length));
   if (data === 'latest') return getMixForUser(env, chatId);
   if (data === 'text:latest') return sendLatestText(env, chatId, origin);
   if (data === 'history') return sendHistoryList(env, chatId);
@@ -2957,8 +3331,12 @@ async function handleWebhook(request, env, ctx) {
         await handleCommand(env, message, text.split(/\s+/)[0], text, request);
         return;
       }
-      if (message.chat.type === 'private' && isTelegramAdmin(env, message.from?.id ?? message.chat.id) && extractConfigLines(text).length) {
+      if (message.chat.type === 'private' && isTelegramAdmin(env, message.from?.id ?? message.chat.id) && extractConfigLines(text).some(isConfigCandidate)) {
         await handleIncomingConfigUpload(env, message, request, { pastedText: text, fileName: 'pasted-configs.txt' });
+        return;
+      }
+      if (message.chat.type === 'private' && isTelegramAdmin(env, message.from?.id ?? message.chat.id) && /https:\/\//i.test(text)) {
+        await handleIncomingExternalSubscription(env, message, text);
       }
     } catch (error) {
       console.error('webhook processing error', error?.stack || error);
@@ -2979,7 +3357,12 @@ export default {
     if (url.pathname === '/health' && request.method === 'GET') {
       try {
         const state = await getState(env);
-        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), githubUploadConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
+        let externalSubscriptionStoreReady = false;
+        if (env.DB) {
+          try { await env.DB.prepare('SELECT source_id FROM external_subscriptions LIMIT 1').first(); externalSubscriptionStoreReady = true; }
+          catch { externalSubscriptionStoreReady = false; }
+        }
+        return json({ ok: true, app: APP, time: nowIso(), hasDb: Boolean(env.DB), configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_WEBHOOK_SECRET && env.ADMIN_KEY), githubActionsConfigured: Boolean(env.GITHUB_ACTION_SECRET), githubUploadConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), externalSubscriptionStoreReady, externalSubscriptionAutomationConfigured: Boolean(env.GITHUB_WRITE_TOKEN || env.GITHUB_TOKEN), telegramGuideCount: Object.keys(TELEGRAM_CLIENT_GUIDES).length, telegramAdminConfigured: telegramAdminIds(env).length > 0, monitor: state?.monitor || null, lastSnapshot: state?.snapshot ? { rawSha256: state.snapshot.rawSha256, configSha256: state.snapshot.configSha256, sourceUpdatedAt: state.snapshot.sourceUpdatedAt, detectedAt: state.snapshot.detectedAt, sourceDateBasis: state.snapshot.sourceDateBasis } : null });
       } catch (error) {
         return json({ ok: false, error: error.message }, 500);
       }
@@ -3003,6 +3386,10 @@ export default {
 
     if (url.pathname === '/internal/process-broadcast' && request.method === 'POST') {
       return handleInternalBroadcast(request, env, ctx);
+    }
+
+    if (url.pathname === '/internal/external-subscriptions' && request.method === 'GET') {
+      return handleInternalExternalSubscriptions(request, env);
     }
 
     if (url.pathname === '/internal/config-upload-queue' && request.method === 'GET') {

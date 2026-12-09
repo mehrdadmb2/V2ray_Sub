@@ -1,8 +1,10 @@
-const CACHE = 'v2ray-sub-pro-v6';
+const CACHE = 'v2ray-sub-pro-v7';
 const CORE = [
   './', './index.html', './manifest.json', './sw.js',
-  './assets/css/app.css', './assets/css/external-sources.css', './assets/css/config-history.css',
-  './assets/js/app.js', './assets/js/theme-controller.js', './assets/js/external-sources.js', './assets/js/config-history.js',
+  './assets/css/app.css', './assets/css/external-sources.css', './assets/css/config-history.css', './assets/css/guide-experience.css',
+  './assets/js/app.js', './assets/js/theme-controller.js', './assets/js/external-sources.js', './assets/js/config-history.js', './assets/js/guide-experience.js',
+  './Pic/guide-art/android-secure.webp', './Pic/guide-art/desktop-suite.webp', './Pic/guide-art/apple-devices.webp',
+  './Pic/guide-art/cross-platform.webp', './Pic/guide-art/network-lab.webp', './Pic/guide-art/profile-import.webp',
 ];
 const DYNAMIC_JSON = new Set(['config-history.json', 'data/external-sources-status.json', 'data/external-processed.json']);
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(CORE)).then(() => self.skipWaiting())));

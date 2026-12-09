@@ -9,6 +9,8 @@
 [![Website](https://img.shields.io/badge/Website-GitHub%20Pages-22272e?style=for-the-badge&logo=githubpages)](https://mehrdadmb2.github.io/V2ray_Sub/)
 [![Raw Subscription](https://img.shields.io/badge/Subscription-Mix-blueviolet?style=for-the-badge&logo=github)](https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt)
 [![Config History Action](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml/badge.svg?branch=main)](https://github.com/mehrdadmb2/V2ray_Sub/actions/workflows/config-history.yml)
+[![Version](https://img.shields.io/badge/version-5.4.0-0ea5e9?style=for-the-badge)](CHANGELOG_v5_4.md)
+[![External Sources](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fdata%2Fexternal-sources-status.json&query=%24.totalSources&label=external%20sources&color=06b6d4&style=for-the-badge)](data/external-sources-status.json)
 [![Config Updates](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.updateCount&label=config%20updates&color=0ea5e9&style=for-the-badge)](config-history.json)
 [![Active Revision](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.version&label=active%20revision&color=8b5cf6&style=for-the-badge)](CONFIG_HISTORY.md)
 [![Active Configs](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fmehrdadmb2%2FV2ray_Sub%2Fmain%2Fconfig-history.json&query=%24.current.configCount&label=active%20configs&color=16a34a&style=for-the-badge)](Mix.txt)
@@ -23,10 +25,11 @@
 - [نحوه استفاده از Subscription](#-نحوه-استفاده-از-subscription)
 - [انتخاب کلاینت بر اساس سیستم‌عامل](#-انتخاب-کلاینت-بر-اساس-سیستم‌عامل)
 - [V2rayNG — Android](#-v2rayng--android)
-- [v2rayN — Windows / Linux / macOS](#-v2rayn--windows--linux--macos)
+- [v2rayN — Windows / Linux / macOS / Linux / macOS](#-v2rayn--windows--linux--macos)
 - [Hiddify — Multi-platform](#-hiddify--multi-platform)
-- [NPV Tunnel — Android / iOS](#-npv-tunnel--android--ios)
+- [NPV Tunnel / NapsternetV — iOS / Android](#-npv-tunnel-ios--napsternetv-android)
 - [V2Box — Android / iOS](#-v2box--android--ios)
+- [کلاینت‌های تکمیلی: Streisand، Clash Verge Rev و FlClash](#-کلاینتهای-تکمیلی-streisand-clash-verge-rev-و-flclash)
 - [افزودن Subscription در V2rayNG](#-افزودن-subscription-در-v2rayng)
 - [افزودن Subscription در NPV Tunnel](#-افزودن-subscription-در-npv-tunnel)
 - [مدیریت و بررسی کانفیگ‌ها](#-مدیریت-و-بررسی-کانفیگها)
@@ -79,6 +82,21 @@ https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt
 6. یک Server/Node انتخاب کن
 7. اتصال را فعال کن
 ```
+
+---
+
+## ✨ نسخه 5.4 · راهنماهای حرفه‌ای و منابع متفرقه پویا
+
+- بازطراحی گالری تصاویر راهنما با Grid واکنش‌گرا، Lightbox تمام‌صفحه، نسبت تصویر کنترل‌شده و پشتیبانی بهتر از موبایل.
+- راهنمای انتخاب کلاینت از سایت و منوی تلگرام: V2rayNG، v2rayN، Hiddify، NPV Tunnel / NapsternetV، V2Box، Streisand، Clash Verge Rev و FlClash.
+- تصویرهای جدید `Pic/guide-art/` تصویرسازی مفهومی هستند، نه اسکرین‌شات جعلی از رابط برنامه؛ تصاویر واقعی موجود برای V2rayNG و NPV حفظ شده‌اند.
+- با ارسال یک لینک HTTPS Subscription از مدیر در چت خصوصی ربات، لینک بررسی می‌شود و در صورت داشتن URIهای V2Ray معتبر به جدول خصوصی D1 افزوده خواهد شد.
+- Workflow منابع متفرقه منابع ثابت JSON و منابع ثبت‌شده در D1 را با هم جمع‌آوری می‌کند و خروجی جداگانه `External.txt` را می‌سازد. Mix اصلی و تاریخچه آن دست‌نخورده می‌مانند.
+- URL کامل منابع افزوده‌شده از تلگرام به گزارش عمومی منتشر نمی‌شود؛ گزارش فقط دامنه را نشان می‌دهد تا توکن‌های مسیر/Query افشا نشوند.
+
+**قالب‌های ورودی:** Clash Verge Rev به Remote Profile با قالب Clash/Mihomo YAML نیاز دارد. FlClash علاوه بر پروفایل Clash، Subscription URL و ورودی‌هایی مانند Xray JSON / Share Links را هم می‌پذیرد؛ سازگاری Feed Mix را با نسخه نصب‌شده آزمایش کن.
+
+برای جزئیات نصب، Migration 005، Secretهای GitHub و دستورات Wrangler، فایل [README_UPGRADE_FA_V5_4.md](README_UPGRADE_FA_V5_4.md) را بخوان. جدول دقیق‌تر سازگاری در [docs/CLIENTS_COMPATIBILITY_FA.md](docs/CLIENTS_COMPATIBILITY_FA.md) است.
 
 ---
 
@@ -150,7 +168,7 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 5. نسخهٔ فعال قبلی آرشیو و شمارنده به‌روزرسانی ثبت می‌شود؛ سپس `Mix.txt` جدید Commit و Worker برای همگام‌سازی D1 و اعلان مشترکان فراخوانی می‌شود.
 6. پس از ثبت نتیجه، قطعه‌های موقت D1 حذف می‌شوند و ربات گزارش موفقیت، عدم تغییر یا خطا را به فرستنده می‌دهد.
 
-برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA.md`](README_UPGRADE_FA.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
+برای فعال‌سازی اولیه به Migration شمارهٔ ۰۰۴ (آپلود کانفیگ) و ۰۰۵ (منابع متفرقه تلگرامی)، یک Fine-grained GitHub Token با دسترسی `Contents: Read and write` فقط روی همین Repository، و Secrets شرح‌داده‌شده در [`README_UPGRADE_FA_V5_4.md`](README_UPGRADE_FA_V5_4.md) نیاز است. مدیران دیگر هیچ‌وقت با ارسال پیام در گروه یا چت عمومی قادر به جایگزینی فایل اصلی نخواهند بود.
 
 ## 🛡 معماری پایداری و اتوماسیون
 
@@ -163,7 +181,7 @@ https://github.com/mehrdadmb2/V2ray_Sub/raw/refs/heads/main/Mci.txt
 - **Responsive dashboard:** نسخه، شمارنده، تعداد کانفیگ و آرشیو در دسکتاپ و موبایل از Manifest زنده بارگذاری می‌شود.
 - **Cache strategy:** Service Worker برای داده‌های JSON پویا ابتدا شبکه را بررسی می‌کند و فقط در حالت آفلاین از cache استفاده می‌کند.
 
-برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۳](README_UPGRADE_FA.md) را ببینید.
+برای اجرای تست‌ها و استقرار کامل، راهنمای [ارتقای نسخهٔ ۵.۳](README_UPGRADE_FA_V5_4.md) را ببینید.
 
 ---
 
@@ -188,11 +206,15 @@ https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/Mix.txt
 | سیستم‌عامل | پیشنهاد اول | لینک |
 |---|---|---|
 | Android | V2rayNG | https://github.com/2dust/v2rayNG/releases |
-| Android / iOS | NPV Tunnel | https://apps.apple.com/us/app/npv-tunnel/id1629465476 |
-| Windows | v2rayN | https://github.com/2dust/v2rayN/releases |
+| iOS / iPadOS | NPV Tunnel | https://apps.apple.com/us/app/npv-tunnel/id1629465476 |
+| Android | NapsternetV | https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv |
+| Windows / Linux / macOS | v2rayN | https://github.com/2dust/v2rayN/releases |
 | macOS | Hiddify | https://github.com/hiddify/hiddify-app/releases |
 | Linux | Hiddify / v2rayN | https://github.com/hiddify/hiddify-app/releases |
-| Android / iOS | V2Box | https://github.com/HexaSoftwareDev/V2Box |
+| Android / iPhone / iPad | V2Box | https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box |
+| iPhone / iPad | Streisand | https://apps.apple.com/us/app/streisand/id6450534064 |
+| Windows / macOS / Linux | Clash Verge Rev (Clash YAML) | https://github.com/clash-verge-rev/clash-verge-rev/releases |
+| Android / Desktop | FlClash (URL / Xray JSON / Share Links / Clash) | https://github.com/concord-net/FlClash/releases |
 
 اگر مبتدی هستید و فقط می‌خواهید سریع راه‌اندازی کنید:
 
@@ -237,7 +259,7 @@ V2rayNG یکی از کلاینت‌های رایج Android برای V2Ray/Xray �
 
 ---
 
-# 🪟 v2rayN — Windows / Linux / macOS
+# 🪟 v2rayN — Windows / Linux / macOS / Linux / macOS
 
 **Repository:**
 
@@ -322,7 +344,7 @@ Linux x64          → Hiddify-Linux-x64-AppImage.AppImage
 
 ---
 
-# 🍎 NPV Tunnel — Android / iOS
+# 🍎 NPV Tunnel (iOS) / NapsternetV (Android)
 
 **App Store:**
 
@@ -332,7 +354,7 @@ https://apps.apple.com/us/app/npv-tunnel/id1629465476
 
 https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv&hl=en
 
-در ساختار این پروژه، NPV Tunnel برای Android و iOS به‌عنوان یکی از کلاینت‌های پیشنهادی معرفی شده است.
+NPV Tunnel نام نسخه iOS است؛ نسخه Android با نام NapsternetV عرضه می‌شود. مراحل تصویری این پوشه برای رابط NPV Tunnel در iOS تهیه شده‌اند.
 
 ## 🧩 افزودن Mix Subscription به NPV Tunnel
 
@@ -389,9 +411,33 @@ https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box&hl=en
 
 https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690
 
-V2Box در ساختار مرجع پروژه به‌عنوان یک گزینهٔ ساده برای Android/iOS معرفی شده است و می‌تواند برای کاربرانی که رابط ساده و تست اتصال می‌خواهند مفید باشد.
+V2Box نسخه Android و Apple دارد و فهرست رسمی آن از V2Ray/Xray Subscription Link و JSON V2ray نام می‌برد. لینک Google Play و App Store را فقط از صفحه‌های رسمی باز کن.
 
 ---
+
+
+# 🧩 کلاینت‌های تکمیلی: Streisand، Clash Verge Rev و FlClash
+
+### Streisand — iPhone / iPad
+
+Streisand یک کلاینت iOS با پشتیبانی از VLESS (Reality)، VMess، Trojan، Shadowsocks، SOCKS، SSH، Hysteria و WireGuard است. صفحه App Store را از اینجا باز کن:
+
+https://apps.apple.com/us/app/streisand/id6450534064
+
+پشتیبانی از یک پروتکل الزاماً به معنی قبول هر Subscription URL نیست؛ اگر فید کامل وارد نشد، URI یا QR سازگار را امتحان کن.
+
+### Clash Verge Rev — Windows / macOS / Linux
+
+https://github.com/clash-verge-rev/clash-verge-rev/releases
+
+این کلاینت برای Remote Profileهای Clash/Mihomo مناسب است. برای آن باید خروجی YAML سازگار دریافت کنی؛ `Mix.txt` فعلی پروژه لیست URIهای V2Ray است و مستقیماً فایل YAML محسوب نمی‌شود.
+
+### FlClash — Android / Windows / macOS / Linux
+
+https://github.com/concord-net/FlClash/releases
+
+راهنمای رسمی FlClash روش‌هایی مانند Subscription URL، Xray JSON و ورود فایل شامل Share Link/Base64 را شرح می‌دهد. قابلیت و قالب دقیق ممکن است با نسخه فرق کند؛ اگر لینک Mix وارد نشد، از خروجی متناسب با Parser برنامه استفاده کن.
+
 
 # 🖼 افزودن Subscription در V2rayNG
 
@@ -818,15 +864,15 @@ cd V2ray_Sub
 - https://github.com/hiddify/hiddify-app
 - https://github.com/hiddify/hiddify-app/releases
 
-### NPV Tunnel
+### NPV Tunnel / NapsternetV
 
-- https://apps.apple.com/us/app/npv-tunnel/id1629465476
-- https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv&hl=en
+- iOS: https://apps.apple.com/us/app/npv-tunnel/id1629465476
+- Android: https://play.google.com/store/apps/details?id=com.napsternetlabs.napsternetv
 
 ### V2Box
 
-- https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690
-- https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box&hl=en
+- Android: https://play.google.com/store/apps/details?id=dev.hexasoftware.v2box
+- iOS / iPadOS: https://apps.apple.com/us/app/v2box-v2ray-client/id6446814690
 
 ---
 

@@ -1,29 +1,30 @@
-# راهنمای سریع استقرار V2ray_Sub v5.3
+# راهنمای سریع استقرار V2ray_Sub v5.4
 
-1. از فایل‌ها و D1 مستقرشده Backup بگیر.
-2. فایل‌های ZIP را با حفظ ساختار مسیر جایگزین کن؛ `Mix.txt`، `Irancell.txt` و `Mci.txt` فعلی را دست‌نخورده نگه دار.
-3. از داخل `telegram-bot` و روی دیتابیس D1 فعلی، Migration شمارهٔ ۰۰۴ را اجرا کن:
+این راهنمای کوتاه جایگزین مراحل قدیمی v5.3 است. برای نصب کامل، جدول Secretها، Migrationهای D1 و راهنمای خطاها، فایل اصلی [README_UPGRADE_FA_V5_4.md](README_UPGRADE_FA_V5_4.md) را دنبال کن.
+
+1. از Repository، D1 و تنظیمات Worker فعلی Backup بگیر.
+2. فایل‌های v5.4 را با حفظ مسیرها Merge کن؛ `Mix.txt`، `Irancell.txt`، `Mci.txt` و آرشیوهای عملیاتی را از ZIP بازنویسی نکن.
+3. `telegram-bot/wrangler.toml` نمونه را با Worker فعلی تطبیق بده. نام Worker، D1 binding و `database_id` واقعی را عیناً حفظ کن.
+4. روی دیتابیس D1 فعلی، Migration شماره 005 را اجرا کن (Migrationهای قبلی را دوباره اجرا نکن):
 
 ```powershell
-npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_004_config_uploads.sql
+cd "$HOME\Downloads\V2ray_Sub-main\telegram-bot"
+npx wrangler d1 execute v2ray-sub-radar --remote --file=./database/upgrade_005_external_subscriptions.sql
 ```
 
-4. `telegram-bot/wrangler.toml` داخل ZIP شناسهٔ جایگزین دارد؛ آن را روی فایل Worker واقعی کپی نکن. سه متغیر `CONFIG_UPLOAD_MAX_BYTES`، `CONFIG_UPLOAD_RATE_LIMIT` و `CONFIG_UPLOAD_RATE_WINDOW_MINUTES` را به `[vars]` فایل واقعی اضافه کن.
-5. در Cloudflare Worker Secret به نام `GITHUB_WRITE_TOKEN` را با Fine-grained token فقط برای `mehrdadmb2/V2ray_Sub` و مجوز `Contents: Read and write` تنظیم کن.
-6. در GitHub Repository Secrets این‌ها را قرار بده: `V2RAY_RADAR_WORKER_URL`، `V2RAY_RADAR_ACTION_SECRET` (همان `GITHUB_ACTION_SECRET` Worker) و `ADMIN_KEY` (عین Secret موجود Worker).
-7. در `Settings → Actions → General` مجوز `Read and write permissions` را فعال کن.
-8. از پوشهٔ `telegram-bot` اجرا کن:
+5. Secretهای موجود Worker را حفظ کن و در صورت نبودن `GITHUB_WRITE_TOKEN` آن را با Wrangler تنظیم کن.
+6. در GitHub Actions Secrets، `V2RAY_RADAR_WORKER_URL` و همان `ADMIN_KEY` سمت Worker را تنظیم کن.
+7. در تنظیمات Actions، `Read and write permissions` را فعال کن.
+8. از پوشه `telegram-bot` اجرا کن:
 
 ```powershell
+npm install
 npm run check
 npm test
 npx wrangler deploy
 ```
 
-9. برای ثبت فرمان‌های جدید تلگرام `/confighistory` و `/uploadhelp`، Endpoint مدیریتی `/admin/setup` را یک بار با Header `x-admin-key` فراخوانی کن.
-10. Workflow با نام `Config History & Telegram Upload Processor` را از تب Actions یک‌بار دستی اجرا کن.
-11. در ربات `/confighistory` و سپس `/uploadhelp` را امتحان کن. آپلود باید فقط در گفت‌وگوی خصوصی مدیر و به‌شکل Document یا متن URI انجام شود.
+9. Endpoint مدیریتی `/admin/setup` را یک بار اجرا کن تا Webhook و منوی BotFather به‌روز شود.
+10. در تلگرام `/guide` را برای منوی ۸ کلاینت، `/siteguide` را برای راهنمای سایت و `/externaladd` را برای افزودن لینک Subscription متفرقه (فقط مدیر در چت خصوصی) آزمایش کن.
 
-جزئیات کامل، جدول Secrets، تست مرحله‌ای، عیب‌یابی و معماری امن صف D1 در [`README_UPGRADE_FA.md`](README_UPGRADE_FA.md) آمده است.
-
-**مهم:** هیچ دیتابیس جدیدی نساز، Migrationهای قبلی را حذف نکن و مقدار واقعی `database_id` را تغییر نده.
+**مهم:** لینک Subscription متفرقه باید HTTPS و دارای URIهای V2Ray یا Base64 قابل استخراج باشد. این منبع فقط به `External.txt` اضافه می‌شود و Mix اصلی را تغییر نمی‌دهد.
