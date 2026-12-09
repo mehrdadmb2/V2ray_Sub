@@ -8,14 +8,15 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: external-subscriptions-renamer
+  group: v2ray-sub-main-writes
   cancel-in-progress: false
 
 jobs:
   rename-and-index:
-    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main')
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository)
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -29,18 +30,22 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: '24'
+          package-manager-cache: false
 
       - name: Validate scripts and run parser/renamer tests
         run: |
           node --check scripts/fetch-external-sources.mjs
           node --check scripts/process-external-subscriptions.mjs
           node --test scripts/fetch-external-sources.test.mjs scripts/process-external-subscriptions.test.mjs
+          node scripts/validate-project.mjs --strict-history
 
       - name: Rename, timestamp, country-tag, deduplicate and build index
         run: node scripts/process-external-subscriptions.mjs
 
       - name: Commit processed External.txt and metadata
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -51,5 +56,13 @@ jobs:
             exit 0
           fi
           git commit -m "chore(external): rename and index third-party configs"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          pushed=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "Push attempt $attempt failed; refreshing main before retry."
+            sleep $((attempt * 2))
+          done
+          [ "$pushed" = true ] || { echo 'Processed External commit could not be pushed after three attempts.' >&2; exit 1; }
+          gh api --method POST "/repos/${GITHUB_REPOSITORY}/actions/workflows/automatic-release.yml/dispatches" -f ref=main

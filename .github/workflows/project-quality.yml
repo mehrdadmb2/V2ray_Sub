@@ -1,0 +1,81 @@
+name: Project Quality Gate
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: project-quality-${{ github.event_name }}-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      - name: Install and verify actionlint
+        shell: bash
+        run: |
+          set -euo pipefail
+          ACTIONLINT_VERSION='1.7.12'
+          ACTIONLINT_SHA256='8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8'
+          ARCHIVE="actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location --retry 3 --retry-all-errors \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/${ARCHIVE}" \
+            --output "$RUNNER_TEMP/$ARCHIVE"
+          printf '%s  %s\n' "$ACTIONLINT_SHA256" "$RUNNER_TEMP/$ARCHIVE" | sha256sum --check --status
+          mkdir -p "$RUNNER_TEMP/actionlint"
+          tar -xzf "$RUNNER_TEMP/$ARCHIVE" -C "$RUNNER_TEMP/actionlint" actionlint
+          "$RUNNER_TEMP/actionlint/actionlint" -version
+          "$RUNNER_TEMP/actionlint/actionlint" -color .github/workflows/*.yml
+
+      - name: Check JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          while IFS= read -r -d '' file; do node --check "$file"; done < <(find scripts assets/js telegram-bot/src -type f \( -name '*.js' -o -name '*.mjs' \) -print0)
+
+      - name: Run project regression tests
+        run: node --test scripts/*.test.mjs
+
+      - name: Validate data files and cross-file invariants
+        run: node scripts/validate-project.mjs
+
+      - name: Check shell syntax embedded in workflow run steps
+        shell: bash
+        run: |
+          set -euo pipefail
+          ruby -ryaml -rtempfile -e '
+            Dir.glob(".github/workflows/*.yml").sort.each do |workflow|
+              data = YAML.load_file(workflow, aliases: true)
+              (data["jobs"] || {}).each do |job_name, job|
+                (job["steps"] || []).each_with_index do |step, index|
+                  next unless step["run"]
+                  next unless (step["shell"] || "bash").start_with?("bash")
+                  Tempfile.create(["workflow-#{job_name}-#{index}", ".sh"]) do |file|
+                    file.write(step["run"])
+                    file.flush
+                    system("bash", "-n", file.path) || abort("Bash syntax error in #{workflow}, job #{job_name}, step #{index}")
+                  end
+                end
+              end
+            end
+            puts "All embedded Bash run steps passed bash -n."
+          '

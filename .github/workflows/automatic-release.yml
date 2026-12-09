@@ -1,32 +1,39 @@
 name: Automatic Release
 
 on:
-  push:
-    branches: [main]
+  workflow_run:
+    workflows: ["Project Quality Gate"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: automatic-release-${{ github.event.workflow_run.head_sha || github.sha }}
+  cancel-in-progress: false
+
 jobs:
   publish-release:
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Checkout the triggering commit and all tags
         uses: actions/checkout@v7
         with:
-          ref: ${{ github.sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
 
       - name: Create the next dated patch release
         env:
           GH_TOKEN: ${{ github.token }}
+          RELEASE_TARGET_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
         shell: bash
         run: |
           set -euo pipefail
           git fetch --force --tags origin
-          TARGET_SHA="$GITHUB_SHA"
+          TARGET_SHA="$RELEASE_TARGET_SHA"
 
           # A rerun or manual dispatch for an already released commit is idempotent.
           while IFS= read -r EXISTING_TAG; do
@@ -43,14 +50,14 @@ jobs:
             MAJOR="${BASH_REMATCH[1]}"
             MINOR="${BASH_REMATCH[2]}"
             PATCH="${BASH_REMATCH[3]}"
-            if [ "$MAJOR" -lt 5 ] || { [ "$MAJOR" -eq 5 ] && [ "$MINOR" -lt 5 ]; }; then
+            if [ "$MAJOR" -lt 5 ] || { [ "$MAJOR" -eq 5 ] && [ "$MINOR" -lt 6 ]; }; then
               MAJOR=5
-              MINOR=5
+              MINOR=6
               PATCH=-1
             fi
           else
             MAJOR=5
-            MINOR=5
+            MINOR=6
             PATCH=-1
           fi
 

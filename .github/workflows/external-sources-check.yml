@@ -28,9 +28,10 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
-  group: external-subscriptions-check
+  group: v2ray-sub-main-writes
   cancel-in-progress: false
 
 jobs:
@@ -40,8 +41,7 @@ jobs:
     env:
       EXTERNAL_SOURCES_BACKUP_KEY: ${{ secrets.EXTERNAL_SOURCES_BACKUP_KEY }}
       EXTERNAL_SOURCES_BACKUP_FILE: data/external-telegram-sources.enc.json
-      EXTERNAL_DYNAMIC_SOURCES_PATH: ${{ runner.temp }}/external-dynamic-sources.json
-      FORCE_D1_SYNC: ${{ github.event.client_payload.reconcile_d1 == true || inputs.reconcile_d1 == true || github.event.schedule == '43 3 * * *' }}
+      FORCE_D1_SYNC: ${{ github.event.client_payload.reconcile_d1 == true || github.event.inputs.reconcile_d1 == 'true' || github.event.schedule == '43 3 * * *' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -64,6 +64,7 @@ jobs:
           node --check assets/js/external-sources.js
           node --check assets/js/theme-controller.js
           node --test scripts/fetch-external-sources.test.mjs scripts/external-subscriptions-backup.test.mjs scripts/process-external-subscriptions.test.mjs
+          node scripts/validate-project.mjs --strict-history
 
       - name: Load encrypted repository inventory first; use D1 only for recovery
         id: inventory
@@ -73,14 +74,14 @@ jobs:
           ADMIN_KEY: ${{ secrets.ADMIN_KEY }}
         run: |
           set -euo pipefail
-          OUTPUT="$EXTERNAL_DYNAMIC_SOURCES_PATH"
+          OUTPUT="$RUNNER_TEMP/external-dynamic-sources.json"
           BACKUP='data/external-telegram-sources.enc.json'
           BACKUP_READY=false
           D1_READY=false
           mkdir -p "$(dirname "$OUTPUT")"
 
           if [ -f "$BACKUP" ] && [ -n "${EXTERNAL_SOURCES_BACKUP_KEY:-}" ]; then
-            if node scripts/external-subscriptions-backup.mjs decrypt; then
+            if EXTERNAL_DYNAMIC_SOURCES_PATH="$OUTPUT" node scripts/external-subscriptions-backup.mjs decrypt; then
               BACKUP_READY=true
               echo 'Telegram source inventory restored from encrypted repository backup.'
             else
@@ -145,10 +146,12 @@ jobs:
         env:
           EXTERNAL_GITHUB_TOKEN: ${{ secrets.EXTERNAL_GITHUB_TOKEN }}
           EXTERNAL_FETCH_TIMEOUT_MS: '15000'
-        run: node scripts/fetch-external-sources.mjs
+        run: EXTERNAL_DYNAMIC_SOURCES_PATH="$RUNNER_TEMP/external-dynamic-sources.json" node scripts/fetch-external-sources.mjs
 
       - name: Commit generated feed, status and encrypted Telegram backup
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -159,5 +162,13 @@ jobs:
             exit 0
           fi
           git commit -m "chore(external): refresh source inventory and reports"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          pushed=false
+          for attempt in 1 2 3; do
+            git fetch origin main
+            git rebase origin/main
+            if git push origin HEAD:main; then pushed=true; break; fi
+            echo "Push attempt $attempt failed; refreshing main before retry."
+            sleep $((attempt * 2))
+          done
+          [ "$pushed" = true ] || { echo 'External data commit could not be pushed after three attempts.' >&2; exit 1; }
+          gh api --method POST "/repos/${GITHUB_REPOSITORY}/actions/workflows/automatic-release.yml/dispatches" -f ref=main
