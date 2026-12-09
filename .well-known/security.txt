@@ -1,0 +1,4 @@
+Expires: 2027-12-09T00:00:00.000Z
+Contact: https://github.com/mehrdadmb2/V2ray_Sub/issues
+Preferred-Languages: fa, en
+Canonical: https://github.com/mehrdadmb2/V2ray_Sub
