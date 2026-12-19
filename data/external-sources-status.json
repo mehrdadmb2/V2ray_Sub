@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-12-19T16:58:54.704Z",
+  "generatedAt": "2026-12-19T21:13:25.154Z",
   "checkMode": "github-actions",
   "checkNotice": "Source reachability and URI syntax are checked. This is not a live proxy connectivity test.",
   "totalSources": 15,
@@ -13,17 +13,17 @@
     "url": "https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/External.txt",
     "rawUrl": "https://raw.githubusercontent.com/mehrdadmb2/V2ray_Sub/refs/heads/main/External-raw.txt",
     "configCount": 5312,
-    "rawCount": 5990,
+    "rawCount": 5794,
     "uniqueCount": 5312,
-    "bytes": 1595981,
-    "rawSha256": "7f75a53cffc0f5a4be76d15680d3229fee6a9f395af28807c419ee6d064e3f30",
-    "rawUpdatedAt": "2026-12-19T16:58:54.704Z",
+    "bytes": 1835938,
+    "rawSha256": "3855971a1bbe39d8ecde8cf89ea0a9f536af3c98cfcffd9e8ea323e4ff0f5815",
+    "rawUpdatedAt": "2026-12-19T21:13:25.154Z",
     "rawStale": false,
     "processedAt": "2026-12-19T16:59:16.977Z",
-    "processedStale": false,
+    "processedStale": true,
     "sha256": "87c0aca302125bd172a1124661972d7e22657fcd56b14b834a39d4d59a291ce3",
     "updatedAt": "2026-12-19T16:59:16.977Z",
-    "stale": false
+    "stale": true
   },
   "processed": {
     "file": "data/external-processed.json",
@@ -433,7 +433,7 @@
       "url": "https://sub.shadowproxy66.workers.dev/sub/be80a76c-6044-417c-9bff-e587f9380d05#ShadowProxy66(1)",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "offline",
       "httpStatus": 404,
       "configCount": 0,
@@ -442,8 +442,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 404",
-      "processedConfigCount": 0
+      "note": "HTTP 404"
     },
     {
       "id": "shadow-214",
@@ -453,7 +452,7 @@
       "url": "https://sub.shadowproxy66.workers.dev/sub/214abfe9-791e-44ba-bd8e-0afe298119f6#ShadowProxy66(2)",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "offline",
       "httpStatus": 404,
       "configCount": 0,
@@ -462,8 +461,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 404",
-      "processedConfigCount": 0
+      "note": "HTTP 404"
     },
     {
       "id": "epodonios",
@@ -473,7 +471,7 @@
       "url": "https://github.com/Epodonios/v2ray-configs/raw/main/All_Configs_Sub.txt",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "offline",
       "httpStatus": 404,
       "configCount": 0,
@@ -482,8 +480,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 404",
-      "processedConfigCount": 0
+      "note": "HTTP 404"
     },
     {
       "id": "avencores",
@@ -493,7 +490,7 @@
       "url": "https://raw.githubusercontent.com/AvenCores/goida-vpn-configs/refs/heads/main/githubmirror/1.txt",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "offline",
       "httpStatus": 404,
       "configCount": 0,
@@ -502,8 +499,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 404",
-      "processedConfigCount": 0
+      "note": "HTTP 404"
     },
     {
       "id": "danialsamadi",
@@ -513,26 +509,25 @@
       "url": "https://raw.githubusercontent.com/Danialsamadi/v2go/refs/heads/main/AllConfigsSub.txt",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "available",
       "httpStatus": 200,
-      "configCount": 1169,
-      "validConfigCount": 1169,
+      "configCount": 1450,
+      "validConfigCount": 1450,
       "invalidConfigCount": 0,
       "duplicateCount": 0,
       "protocols": {
-        "vmess": 430,
-        "vless": 154,
-        "trojan": 15,
-        "ss": 570
+        "ss": 634,
+        "vless": 159,
+        "vmess": 642,
+        "trojan": 15
       },
-      "latencyMs": 34,
-      "bytes": 300186,
-      "etag": "W/\"addef8eeb573ba81828729d1d984393e4aaae72d70dc209b57b6a2ac9ac7cc07\"",
+      "latencyMs": 30,
+      "bytes": 380829,
+      "etag": "W/\"11234485c798f522c981a6d184b75fb1398afba78edf6c507183fb8a98b05542\"",
       "lastModified": null,
-      "contentSha256": "18eafc7770ccc0e594434d4c36d69e8016eaba461aa2cce52e0d2477054a3f4e",
-      "note": "",
-      "processedConfigCount": 1169
+      "contentSha256": "ca8c4624a35f72ffa8dcbe7d4da2a85b1a7a2b25f96f45a614fcf4bd1e9dcaf1",
+      "note": ""
     },
     {
       "id": "family-sub",
@@ -542,7 +537,7 @@
       "url": "https://raw.githubusercontent.com/mehrdadmb2/Family-Sub/refs/heads/main/Sub.text",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "unknown",
       "httpStatus": 404,
       "configCount": 0,
@@ -551,8 +546,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 404",
-      "processedConfigCount": 0
+      "note": "HTTP 404"
     },
     {
       "id": "igareck",
@@ -562,24 +556,23 @@
       "url": "https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "available",
       "httpStatus": 200,
-      "configCount": 111,
-      "validConfigCount": 111,
+      "configCount": 95,
+      "validConfigCount": 95,
       "invalidConfigCount": 0,
       "duplicateCount": 0,
       "protocols": {
-        "vless": 30,
-        "vmess": 81
+        "vless": 6,
+        "vmess": 89
       },
-      "latencyMs": 13,
-      "bytes": 38826,
-      "etag": "W/\"a040b054c23f50cb19808214c691530a45eb5f4f9343e3944c08998dcd0bddf7\"",
+      "latencyMs": 14,
+      "bytes": 35100,
+      "etag": "W/\"7212133d7b84f63213749535b425c69fb4d3591d4c236a03d7104e798235f9e2\"",
       "lastModified": null,
-      "contentSha256": "2ef43e6974b37922b73207183f9f8e5ebc35da4153efa4edac71fcf55ea5848a",
-      "note": "",
-      "processedConfigCount": 111
+      "contentSha256": "de8ce86de8a0c735bcf2ecfbb51385a7b661d21b5903e85ec71a529bdf703fcb",
+      "note": ""
     },
     {
       "id": "ezaccess-nfz",
@@ -589,7 +582,7 @@
       "url": "https://ez-c12347.ezaccess125d3a7.workers.dev/feed/NFZ",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "offline",
       "httpStatus": 500,
       "configCount": 0,
@@ -598,8 +591,7 @@
       "duplicateCount": 0,
       "protocols": {},
       "latencyMs": null,
-      "note": "HTTP 500",
-      "processedConfigCount": 0
+      "note": "HTTP 500"
     },
     {
       "id": "psg-xray",
@@ -609,7 +601,7 @@
       "url": "https://raw.githubusercontent.com/itsyebekhe/PSG/main/subscriptions/xray/mix",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "partial",
       "httpStatus": 200,
       "configCount": 293,
@@ -617,17 +609,16 @@
       "invalidConfigCount": 3,
       "duplicateCount": 0,
       "protocols": {
-        "ss": 21,
-        "vless": 247,
+        "ss": 24,
+        "vless": 244,
         "vmess": 22
       },
-      "latencyMs": 13,
-      "bytes": 90258,
-      "etag": "W/\"0261c2c67eaa7fee06f2f0abbf03e022f57a2f7f805ef28afac9dc93f8c2c441\"",
+      "latencyMs": 61,
+      "bytes": 89960,
+      "etag": "W/\"f517d237a6d68a404faa6ee184fd2ded7aa8b22cc5198477dd2b126efde6c1b9\"",
       "lastModified": null,
-      "contentSha256": "c372f1f69dcac1e45b5343ba0df8b73a96d724b26fcc316db3187c2f019aa9b3",
-      "note": "",
-      "processedConfigCount": 290
+      "contentSha256": "f51baa3f1e3e98f7340acf26930bd2cfaad859bb83e0b0bc03f21787a5c81110",
+      "note": ""
     },
     {
       "id": "shadow-736",
@@ -637,7 +628,7 @@
       "url": "https://sub.shadowproxy66.workers.dev/sub/736218dc-3cdf-4e93-bb5b-1d726418e43e#ShadowProxy66(1)",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "empty",
       "httpStatus": 200,
       "configCount": 0,
@@ -645,13 +636,12 @@
       "invalidConfigCount": 0,
       "duplicateCount": 0,
       "protocols": {},
-      "latencyMs": 576,
-      "bytes": 550120,
+      "latencyMs": 499,
+      "bytes": 554936,
       "etag": null,
       "lastModified": null,
-      "contentSha256": "81f293a0b816511f0ee56fa4a641bab850c6ca35bc472779d0cac1d92950b61e",
-      "note": "The endpoint responded but no valid supported configuration URI was found.",
-      "processedConfigCount": 0
+      "contentSha256": "1082801b6eb2b2e6163cfbe6328881dae1f4797b2c2061993661b7848be9e029",
+      "note": "The endpoint responded but no valid supported configuration URI was found."
     },
     {
       "id": "shadow-e298",
@@ -661,26 +651,25 @@
       "url": "https://sub.shadowproxy66.workers.dev/sub/e298329f-2274-4b24-8d7c-84183c77dba8#ShadowProxy66(2)",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "partial",
       "httpStatus": 200,
-      "configCount": 1302,
-      "validConfigCount": 1292,
+      "configCount": 1303,
+      "validConfigCount": 1293,
       "invalidConfigCount": 10,
       "duplicateCount": 0,
       "protocols": {
-        "vless": 1160,
+        "vless": 1161,
         "ss": 104,
         "vmess": 26,
         "trojan": 2
       },
-      "latencyMs": 357,
-      "bytes": 530476,
+      "latencyMs": 487,
+      "bytes": 533276,
       "etag": null,
       "lastModified": null,
-      "contentSha256": "3c204327dee852ca9909a47c3cb1b88d2629472254d9c9b8eaba2664e61b515c",
-      "note": "",
-      "processedConfigCount": 1292
+      "contentSha256": "d12db88beb6abc5993e756b055235c30096ae347f49000159f7703265c0b0968",
+      "note": ""
     },
     {
       "id": "shadow-e7c",
@@ -690,26 +679,25 @@
       "url": "https://sub.shadowproxy66.workers.dev/sub/e7c122fa-35f6-4962-9ff4-70ab55e6fbac#ShadowProxy66(3)",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "partial",
       "httpStatus": 200,
-      "configCount": 1345,
-      "validConfigCount": 1343,
+      "configCount": 883,
+      "validConfigCount": 881,
       "invalidConfigCount": 2,
       "duplicateCount": 0,
       "protocols": {
-        "vless": 1180,
-        "vmess": 150,
+        "vless": 696,
+        "vmess": 180,
         "hysteria2": 1,
-        "trojan": 12
+        "trojan": 4
       },
-      "latencyMs": 305,
-      "bytes": 569344,
+      "latencyMs": 451,
+      "bytes": 394636,
       "etag": null,
       "lastModified": null,
-      "contentSha256": "1a7ef2b15eb98b8b12bb8a6960cc10719423ed31b9fc19c4692b46a0ea05b555",
-      "note": "",
-      "processedConfigCount": 1336
+      "contentSha256": "a146bd1de272610856542426785c251632a1422cbb6d1a3f908592c27a7f79ac",
+      "note": ""
     },
     {
       "id": "tg_1796802182043_40578c799b",
@@ -719,7 +707,7 @@
       "url": "https://raw.githubusercontent.com/[redacted]",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "available",
       "httpStatus": 200,
       "configCount": 1532,
@@ -732,13 +720,12 @@
         "vless": 649,
         "trojan": 1
       },
-      "latencyMs": 43,
+      "latencyMs": 147,
       "bytes": 556390,
       "etag": "W/\"288796bf6105f8707adcf8c087351c7ae4f6ab34ce9da73d81aa1d56796ae68e\"",
       "lastModified": null,
       "contentSha256": "f8e35b8c91a9fc10b9c1e276b741adff8e1f19c102bae04524491e3e6db7abb8",
-      "note": "",
-      "processedConfigCount": 1521
+      "note": ""
     },
     {
       "id": "tg_1796802248362_900876a58b",
@@ -748,7 +735,7 @@
       "url": "https://sub.namazvpn.workers.dev/[redacted]",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "available",
       "httpStatus": 200,
       "configCount": 250,
@@ -756,17 +743,16 @@
       "invalidConfigCount": 0,
       "duplicateCount": 0,
       "protocols": {
-        "vless": 124,
-        "vmess": 101,
-        "ss": 25
+        "vmess": 90,
+        "vless": 98,
+        "ss": 62
       },
-      "latencyMs": 208,
-      "bytes": 84820,
+      "latencyMs": 201,
+      "bytes": 83938,
       "etag": null,
       "lastModified": null,
-      "contentSha256": "e8ed41c9297c560e26d73b8475c20866551778ca2d5ddfc541e3ee96c7927ea6",
-      "note": "",
-      "processedConfigCount": 250
+      "contentSha256": "52da8ef5ccf8f0f9bbd6c02df3a09610bb29c66d201bbb5062366624f225177d",
+      "note": ""
     },
     {
       "id": "tg_1796802264845_475f773151",
@@ -776,7 +762,7 @@
       "url": "https://raw.githubusercontent.com/[redacted]",
       "enabled": true,
       "includeInAggregate": true,
-      "lastCheckedAt": "2026-12-19T16:58:54.704Z",
+      "lastCheckedAt": "2026-12-19T21:13:25.154Z",
       "health": "available",
       "httpStatus": 200,
       "configCount": 14,
@@ -786,13 +772,12 @@
       "protocols": {
         "ss": 14
       },
-      "latencyMs": 44,
+      "latencyMs": 141,
       "bytes": 1869,
       "etag": "W/\"ea95a634f95d15d13cfc3b55d277d305f429a6372b5fb1b860170718f7ba0f69\"",
       "lastModified": null,
       "contentSha256": "4fe1d3201d13a6d0e96262b87d08de9dd70fbae6bf9ba393d8a134d85490dbda",
-      "note": "",
-      "processedConfigCount": 14
+      "note": ""
     }
   ]
 }
