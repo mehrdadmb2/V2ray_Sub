@@ -53,6 +53,22 @@
   let configPage = 0;
   const CONFIG_PAGE_SIZE = 100;
 
+  function announceProgress(stage, message) {
+    window.dispatchEvent(new CustomEvent('v2ray:external-progress', {
+      detail: { stage, message: String(message || '') }
+    }));
+  }
+
+  function announceHealth(sources) {
+    const safeSources = (Array.isArray(sources) ? sources : []).map(source => ({
+      health: ['available', 'partial', 'offline', 'unknown', 'empty', 'disabled'].includes(source?.health) ? source.health : 'unknown',
+      category: ['github', 'workers', 'telegram'].includes(source?.category) ? source.category : 'other'
+    }));
+    window.dispatchEvent(new CustomEvent('v2ray:external-health', {
+      detail: { sources: safeSources, generatedAt: reportData?.generatedAt || null }
+    }));
+  }
+
   function setMode(enabled) {
     main.hidden = enabled;
     panel.hidden = !enabled;
@@ -107,6 +123,7 @@
     refs.aggregateCopy.dataset.copyUrl = url;
     refs.aggregateOpen.hidden = count < 1;
     refs.aggregateCopy.hidden = count < 1;
+    announceHealth(sources);
   }
 
   function renderCard(source) {
@@ -262,6 +279,7 @@
   async function loadReport({ quiet = false } = {}) {
     if (busy) return;
     busy = true;
+    announceProgress('fetch', 'در حال دریافت گزارش سلامت و فایل‌های منتشرشده…');
     if (refs.refresh) { refs.refresh.disabled = true; refs.refresh.innerHTML = '<i class="fas fa-circle-notch fa-spin"></i><span>در حال دریافت…</span>'; }
     if (!quiet) refs.report.textContent = 'در حال دریافت آخرین گزارش و کتابخانه…';
     const controller = new AbortController();
@@ -275,9 +293,12 @@
       if (!statusResponse.ok) throw new Error(`Report HTTP ${statusResponse.status}`);
       reportData = await statusResponse.json();
       if (!Array.isArray(reportData.sources)) throw new Error('ساختار گزارش معتبر نیست');
+      announceProgress('validate', 'گزارش سلامت دریافت شد؛ در حال اعتبارسنجی ساختار منابع…');
+      announceHealth(reportData.sources);
       if (metaResponse.ok && textResponse.ok) {
         const [meta, text] = await Promise.all([metaResponse.json(), textResponse.text()]);
         if (!Array.isArray(meta.configs)) throw new Error('ساختار ایندکس کانفیگ معتبر نیست');
+        announceProgress('index', 'فایل‌ها دریافت شدند؛ در حال آماده‌سازی کتابخانه و آمار پروتکل‌ها…');
         processedData = meta;
         configLines = text.split(/\r?\n/).map(line => line.trim()).filter(line => /^(vless|vmess|trojan|ss|ssr|socks5?|hysteria2?|tuic|wireguard):\/\//i.test(line));
         configsLoaded = true;
@@ -297,10 +318,12 @@
       }
       renderGrid();
       refs.report.textContent = `گزارش و کتابخانه بروزرسانی شد · ${dateTime(reportData.generatedAt)}`;
+      announceProgress('publish', `گزارش و کتابخانه آماده است · ${dateTime(reportData.generatedAt)}`);
     } catch (error) {
       if (!reportData) refs.grid.innerHTML = '<div class="external-empty"><i class="fas fa-triangle-exclamation"></i><strong>گزارش سلامت هنوز در دسترس نیست.</strong><span>Workflow منابع متفرقه را در GitHub Actions بررسی کن.</span></div>';
       if (reportData) renderGrid();
       refs.report.textContent = `دریافت بخشی از داده‌ها ناموفق بود · ${String(error.message || error)}`;
+      announceProgress('error', `بخشی از داده‌ها دریافت نشد: ${String(error.message || error)}`);
     } finally {
       clearTimeout(timer); busy = false;
       if (refs.refresh) { refs.refresh.disabled = false; refs.refresh.innerHTML = '<i class="fas fa-rotate"></i><span>بروزرسانی گزارش</span>'; }

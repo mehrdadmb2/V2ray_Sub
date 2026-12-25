@@ -94,6 +94,25 @@
       $('configCurrentBytes').textContent = bytes(live ? live.bytes : current.bytes || 0);
       $('configLastUpdated').textContent = `آخرین تغییر: ${date(current.updatedAt || data.lastUpdatedAt)}`;
       renderArchive(data.archivedVersions);
+      const activityPoints = [
+        ...(Array.isArray(data.archivedVersions) ? data.archivedVersions : [])
+          .filter(item => Number.isFinite(Number(item.version)))
+          .map(item => ({
+            version: Number(item.version),
+            count: Number(item.configCount || 0),
+            updatedAt: item.updatedAt || item.archivedAt || null,
+            source: item.source || '—'
+          })),
+        {
+          version: Number(current.version || 0),
+          count: displayCount,
+          updatedAt: current.updatedAt || data.lastUpdatedAt || null,
+          source: current.source || 'current'
+        }
+      ].sort((a, b) => a.version - b.version);
+      window.dispatchEvent(new CustomEvent('v2ray:history-loaded', {
+        detail: { points: activityPoints, currentVersion: Number(current.version || 0) }
+      }));
       const countMismatch = live && displayCount !== Number(current.configCount || 0);
       const hashMismatch = live?.sha256 && current.sha256 && live.sha256 !== current.sha256;
       if (countMismatch || hashMismatch) {

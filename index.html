@@ -1845,6 +1845,7 @@ body.v5-lock{overflow:hidden}
     <link rel="stylesheet" href="./assets/css/external-sources.css" />
     <link rel="stylesheet" href="./assets/css/config-history.css" />
   <link rel="stylesheet" href="./assets/css/guide-experience.css?v=6.0.0">
+  <link rel="stylesheet" href="./assets/css/visual-enhancements.css?v=1.0.0">
 </head>
 
 <body>
@@ -1858,6 +1859,7 @@ body.v5-lock{overflow:hidden}
   <div class="v5-loader-orb b" aria-hidden="true"></div>
   <div class="v5-loader-card">
     <div class="v5-radar" aria-hidden="true"><span></span><i></i></div>
+    <div class="v2sr-lattice-loader" data-lattice-loader aria-hidden="true"></div>
     <div class="v5-loader-brand">V2ray_<span>Sub</span></div>
     <div class="v5-loader-sub">مرکز اشتراک و مدیریت کانفیگ‌ها</div>
     <div class="v5-loader-status" id="v5LoaderStatus">در حال آماده‌سازی لینک‌ها و راهنماها…</div>
@@ -2063,6 +2065,41 @@ body.v5-lock{overflow:hidden}
                 <div class="config-metric"><span>کانفیگ‌های فعال</span><strong id="configActiveCount">—</strong><small>Validated entries</small></div>
                 <div class="config-metric"><span>حجم Mix.txt</span><strong id="configCurrentBytes">—</strong><small>Published file size</small></div>
             </div>
+            <section class="v2sr-activity-ribbon" id="configActivityRibbon" aria-labelledby="configActivityTitle">
+                <div class="v2sr-activity-head">
+                    <div>
+                        <span class="v2sr-activity-kicker">ACTIVITY RIBBON · VERSION TREND</span>
+                        <h4 id="configActivityTitle">روند تعداد کانفیگ‌ها در نسخه‌های منتشرشده</h4>
+                        <p>نمودار از شمارندهٔ نسخه‌های ثبت‌شده در تاریخچه ساخته می‌شود؛ مقدار نسخهٔ جاری از Mix.txt خوانده می‌شود.</p>
+                    </div>
+                    <div class="v2sr-activity-readout" aria-live="polite">
+                        <strong id="configActivityValue">—</strong>
+                        <span id="configActivityVersion">در انتظار تاریخچه…</span>
+                    </div>
+                </div>
+                <div class="v2sr-activity-plot-wrap">
+                    <svg id="configActivitySvg" class="v2sr-activity-svg" viewBox="0 0 1000 220" preserveAspectRatio="none" role="img" aria-label="نمودار تغییر تعداد کانفیگ‌ها در نسخه‌های مختلف">
+                        <defs>
+                            <linearGradient id="v2srActivityFill" x1="0" x2="0" y1="0" y2="1">
+                                <stop offset="0%" stop-color="#53d9ff" stop-opacity=".28" />
+                                <stop offset="100%" stop-color="#9d7cff" stop-opacity=".015" />
+                            </linearGradient>
+                        </defs>
+                        <g class="v2sr-activity-grid" aria-hidden="true">
+                            <path d="M0 20H1000 M0 75H1000 M0 130H1000 M0 185H1000" />
+                        </g>
+                        <path id="configActivityArea" class="v2sr-activity-area" d="" />
+                        <path id="configActivityLine" class="v2sr-activity-line" d="" />
+                        <line id="configActivityCursor" class="v2sr-activity-cursor" x1="0" x2="0" y1="10" y2="200" />
+                        <circle id="configActivityPoint" class="v2sr-activity-point" cx="0" cy="0" r="7" />
+                    </svg>
+                    <input id="configActivityRange" class="v2sr-activity-range" type="range" min="0" max="0" value="0" step="1" aria-label="انتخاب نسخه برای مشاهده تعداد کانفیگ‌ها" disabled />
+                </div>
+                <div class="v2sr-activity-foot">
+                    <div class="v2sr-activity-axis" id="configActivityAxis"><span>نسخه‌های قدیمی</span><span>نسخه‌های جدید</span></div>
+                    <div class="v2sr-activity-meta"><span id="configActivityDate">تاریخ: —</span><span id="configActivityDelta">تغییر نسبت به نسخه قبل: —</span></div>
+                </div>
+            </section>
             <div class="config-history-footer">
                 <span class="config-history-status" id="configHistoryStatus"><i class="fas fa-circle-notch fa-spin"></i> در حال دریافت تاریخچه…</span>
                 <span id="configLastUpdated">آخرین تغییر: —</span>
@@ -2581,6 +2618,47 @@ body.v5-lock{overflow:hidden}
         <article class="external-metric"><span>منابع قابل دریافت</span><strong id="externalMetricAvailable">—</strong><small>آخرین بررسی HTTP</small></article>
         <article class="external-metric"><span>URIهای معتبر</span><strong id="externalMetricConfigs">—</strong><small>پس از بررسی ساختار</small></article>
         <article class="external-metric"><span>آخرین بررسی</span><strong id="externalMetricUpdated">—</strong><small>زمان ثبت‌شده توسط Actions</small></article>
+      </div>
+
+      <div class="v2sr-external-insights">
+        <section class="v2sr-health-panel" aria-labelledby="v2srHealthTitle">
+          <div class="v2sr-panel-head">
+            <span class="v2sr-panel-kicker">CONTEXT METER · SOURCE HEALTH</span>
+            <h2 id="v2srHealthTitle">نمای کلی سلامت منابع</h2>
+            <p id="v2srHealthSummary">پس از دریافت گزارش GitHub Actions، وضعیت واقعی HTTP هر منبع در این بخش نمایش داده می‌شود.</p>
+          </div>
+          <div class="v2sr-health-content">
+            <div class="v2sr-health-dial" id="v2srHealthDial" role="img" aria-label="وضعیت منابع در انتظار دریافت گزارش">
+              <div class="v2sr-health-dial-center">
+                <strong id="v2srHealthAvailable">—</strong>
+                <span>قابل دریافت</span>
+                <small id="v2srHealthRatio">— از — منبع</small>
+              </div>
+            </div>
+            <div class="v2sr-health-legend" id="v2srHealthLegend">
+              <div data-health="available"><i></i><span>قابل دریافت</span><b>—</b></div>
+              <div data-health="partial"><i></i><span>نیازمند بررسی</span><b>—</b></div>
+              <div data-health="offline"><i></i><span>خطا / قطع</span><b>—</b></div>
+              <div data-health="unknown"><i></i><span>بررسی‌نشده / خالی</span><b>—</b></div>
+            </div>
+          </div>
+          <p class="v2sr-health-footnote">این سنجش فقط گزارش HTTP و اعتبار URI را خلاصه می‌کند؛ اتصال واقعی پروکسی یا کیفیت اینترنت را آزمایش نمی‌کند.</p>
+        </section>
+
+        <section class="v2sr-relay-panel" aria-labelledby="v2srRelayTitle">
+          <div class="v2sr-relay-radar" aria-hidden="true"><span></span><i></i></div>
+          <div class="v2sr-panel-head">
+            <span class="v2sr-panel-kicker">AGENT RELAY · DATA PIPELINE</span>
+            <h2 id="v2srRelayTitle">مسیر پردازش داده‌ها</h2>
+            <p id="v2srRelayStatus" role="status" aria-live="polite">با بازکردن این فضا، دریافت گزارش و ایندکس شروع می‌شود.</p>
+          </div>
+          <ol class="v2sr-relay-steps" id="v2srRelaySteps">
+            <li data-relay-step="fetch"><span class="v2sr-relay-node"><i class="fas fa-cloud-arrow-down"></i></span><div><b>دریافت منابع</b><small>گزارش سلامت و فایل‌های خروجی</small></div></li>
+            <li data-relay-step="validate"><span class="v2sr-relay-node"><i class="fas fa-shield-check"></i></span><div><b>اعتبارسنجی</b><small>HTTP، URI و وضعیت منبع</small></div></li>
+            <li data-relay-step="index"><span class="v2sr-relay-node"><i class="fas fa-diagram-project"></i></span><div><b>پردازش و ایندکس</b><small>نام‌گذاری، حذف تکراری و گروه‌بندی</small></div></li>
+            <li data-relay-step="publish"><span class="v2sr-relay-node"><i class="fas fa-box-open"></i></span><div><b>نمایش خروجی</b><small>آماده‌سازی کتابخانه و فهرست منابع</small></div></li>
+          </ol>
+        </section>
       </div>
 
       <div class="external-aggregate" id="externalAggregateCard">
@@ -3922,5 +4000,6 @@ body.v5-lock{overflow:hidden}
   <script src="./assets/js/external-sources.js" defer></script>
   <script src="./assets/js/config-history.js" defer></script>
   <script src="./assets/js/guide-experience.js?v=6.0.0" defer></script>
+  <script src="./assets/js/visual-enhancements.js?v=1.0.0" defer></script>
 </body>
 </html>
