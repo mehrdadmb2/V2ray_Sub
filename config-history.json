@@ -1,24 +1,38 @@
 {
   "schemaVersion": 1,
-  "updateCount": 24,
-  "totalArchivedVersions": 24,
+  "updateCount": 25,
+  "totalArchivedVersions": 25,
   "timezone": "Asia/Tehran",
   "initializedAt": "2026-12-08T17:47:56.687Z",
-  "lastUpdatedAt": "2026-12-29T16:12:54.000Z",
+  "lastUpdatedAt": "2026-12-30T16:22:50.000Z",
   "current": {
-    "version": 24,
+    "version": 25,
     "file": "Mix.txt",
-    "sha256": "406d7a8be61805d57e8e97bb624b672c7b73b628c53764eb95f57051baf06027",
-    "configCount": 283,
-    "bytes": 59446,
-    "updatedAt": "2026-12-29T16:12:54.000Z",
+    "sha256": "9f7fdb389d6b03cf9477665a2e07202ef6d40e6a221bc5be354f15f9e8805c55",
+    "configCount": 298,
+    "bytes": 64803,
+    "updatedAt": "2026-12-30T16:22:50.000Z",
     "source": "manual-github-push",
     "uploadedBy": "GitHub",
     "archivePath": null,
-    "previousArchivePath": "archive/configs/v000023-2026-12-29_19-42-7eb1a026a8.txt",
-    "githubCommitSha": "11c597558a336687d7522ca99e6ff0967032e125"
+    "previousArchivePath": "archive/configs/v000024-2026-12-30_19-52-406d7a8be6.txt",
+    "githubCommitSha": "34ea7f4ed8da9f21620f9fb8b387924a59e45d3d"
   },
   "archivedVersions": [
+    {
+      "version": 24,
+      "file": "Mix.txt",
+      "sha256": "406d7a8be61805d57e8e97bb624b672c7b73b628c53764eb95f57051baf06027",
+      "configCount": 283,
+      "bytes": 59446,
+      "updatedAt": "2026-12-29T16:12:54.000Z",
+      "source": "manual-github-push",
+      "uploadedBy": "GitHub",
+      "archivePath": "archive/configs/v000024-2026-12-30_19-52-406d7a8be6.txt",
+      "previousArchivePath": "archive/configs/v000023-2026-12-29_19-42-7eb1a026a8.txt",
+      "githubCommitSha": "11c597558a336687d7522ca99e6ff0967032e125",
+      "archivedAt": "2026-12-30T16:22:50.000Z"
+    },
     {
       "version": 23,
       "file": "Mix.txt",
