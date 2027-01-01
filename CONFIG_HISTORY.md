@@ -1,23 +1,24 @@
 # Configuration History
 
-![Config updates](https://img.shields.io/badge/config%20updates-27-0ea5e9?style=for-the-badge)
-![Current version](https://img.shields.io/badge/current-v27-8b5cf6?style=for-the-badge)
+![Config updates](https://img.shields.io/badge/config%20updates-28-0ea5e9?style=for-the-badge)
+![Current version](https://img.shields.io/badge/current-v28-8b5cf6?style=for-the-badge)
 
 > This file is maintained automatically by GitHub Actions. Every accepted Mix.txt replacement archives the previous active file before publishing the new version.
 
 ## Current version
 
-- **Version:** v27
-- **Config updates:** 27
-- **Configurations:** 1,060
-- **SHA-256:** `9c63ff8986b017b6155710162bcd9b3fdf194d7c7885449f4754a8e0f5cb53ae`
-- **Updated:** 2027-01-01T06:06:22.000Z
+- **Version:** v28
+- **Config updates:** 28
+- **Configurations:** 361
+- **SHA-256:** `36eb4ff3ca94d9d0c29880398162825ce835d1c37bcacb19896bd5b2236a1257`
+- **Updated:** 2027-01-01T11:42:02.000Z
 - **Source:** manual-github-push
 
 ## Archived versions
 
 | Version | Configs | Archived at (UTC) | SHA-256 | Archive | Source |
 |---:|---:|---|---|---|---|
+| v27 | 1,060 | 2027-01-01T11:42:02.000Z | `9c63ff8986b017b6…` | [Download](archive/configs/v000027-2027-01-01_15-12-9c63ff8986.txt) | manual-github-push |
 | v26 | 233 | 2027-01-01T06:06:22.000Z | `ef4c76fde1d975b9…` | [Download](archive/configs/v000026-2027-01-01_09-36-ef4c76fde1.txt) | manual-github-push |
 | v25 | 298 | 2026-12-31T15:08:41.000Z | `9f7fdb389d6b03cf…` | [Download](archive/configs/v000025-2026-12-31_18-38-9f7fdb389d.txt) | manual-github-push |
 | v24 | 283 | 2026-12-30T16:22:50.000Z | `406d7a8be61805d5…` | [Download](archive/configs/v000024-2026-12-30_19-52-406d7a8be6.txt) | manual-github-push |
@@ -48,4 +49,4 @@
 
 ---
 
-Last generated: 2027-01-01T06:06:37.203Z
+Last generated: 2027-01-01T11:42:13.523Z
